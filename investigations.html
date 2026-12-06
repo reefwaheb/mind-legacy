@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>التحقيقات | Mind Legacy</title>
+<title>Investigations | Mind Legacy</title>
 
 <style>
 * {
@@ -18,15 +18,29 @@ body {
     line-height: 1.8;
 }
 header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
     padding: 25px;
-    text-align: center;
     border-bottom: 1px solid #333;
-    letter-spacing: 4px;
+}
+.brand {
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+select {
+    background: #202020;
+    color: white;
+    padding: 10px;
+    border: 1px solid #555;
+    border-radius: 6px;
 }
 nav {
-    padding: 20px;
     max-width: 1100px;
     margin: auto;
+    padding: 20px;
 }
 a {
     color: white;
@@ -39,12 +53,12 @@ a {
 .hero h1 {
     font-size: 40px;
 }
-.hero p {
+p {
     color: #aaa;
 }
 .cases {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 20px;
     max-width: 1100px;
     margin: auto;
@@ -61,9 +75,6 @@ a {
     background: #292929;
     border-color: white;
 }
-.card p {
-    color: #aaa;
-}
 .number {
     color: #999;
     font-size: 14px;
@@ -75,6 +86,7 @@ button {
     border: none;
     border-radius: 6px;
     font-size: 16px;
+    font-weight: bold;
     cursor: pointer;
     margin: 5px;
 }
@@ -112,163 +124,388 @@ footer {
 
 <body>
 
-<header>MIND LEGACY</header>
+<header>
+    <div class="brand">MIND LEGACY</div>
+
+    <select id="language" aria-label="Language" onchange="changeLanguage(this.value)">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="he">עברית</option>
+    </select>
+</header>
 
 <nav>
-    <a href="index.html">العودة إلى الصفحة الرئيسية</a>
+    <a href="index.html" data-key="back"></a>
 </nav>
 
 <section class="hero">
-    <h1>قسم التحقيقات</h1>
-    <p>كل دليل مهم، وكل استنتاج يحتاج إلى إثبات.</p>
-    <p>اختر قضيتك وابدأ التحقيق.</p>
+    <h1 data-key="title"></h1>
+    <p data-key="subtitle"></p>
+    <p data-key="choose"></p>
 </section>
 
-<section class="cases">
-
-    <div class="card">
-        <span class="number">CASE 001</span>
-        <h2>اللوحة المفقودة</h2>
-        <p>اختفت لوحة ثمينة من معرض فني.</p>
-        <p>الصعوبة: سهلة</p>
-        <button onclick="openCase(0)">فتح القضية</button>
-    </div>
-
-    <div class="card">
-        <span class="number">CASE 002</span>
-        <h2>الكتاب النادر</h2>
-        <p>اختفى كتاب تاريخي من مكتبة قديمة.</p>
-        <p>الصعوبة: متوسطة</p>
-        <button onclick="openCase(1)">فتح القضية</button>
-    </div>
-
-    <div class="card">
-        <span class="number">CASE 003</span>
-        <h2>الرسالة الغامضة</h2>
-        <p>وصلت رسالة مجهولة إلى إدارة متحف.</p>
-        <p>الصعوبة: متوسطة</p>
-        <button onclick="openCase(2)">فتح القضية</button>
-    </div>
-
-</section>
+<section class="cases" id="cases"></section>
 
 <section id="investigation">
+
     <h2 id="caseTitle"></h2>
     <p id="caseStory"></p>
 
-    <h3>الأدلة</h3>
+    <h3 data-key="evidence"></h3>
     <div id="evidenceList"></div>
 
-    <h3>أقوال المشتبه فيهم</h3>
+    <h3 data-key="statements"></h3>
     <div id="statements"></div>
 
-    <h3>من هو المشتبه به الأكثر ارتباطاً بالأدلة؟</h3>
+    <h3 data-key="question"></h3>
     <div id="suspects"></div>
 
     <div id="result" aria-live="polite"></div>
 
-    <button onclick="closeCase()">إغلاق القضية</button>
+    <button onclick="closeCase()" data-key="close"></button>
+
 </section>
 
 <footer>
     MIND LEGACY © 2026
-    <p>لاحظ • فكّر • اكتشف</p>
+    <p data-key="slogan"></p>
 </footer>
 
 <script>
 
+const translations = {
+
+ar: {
+    back: "العودة إلى الصفحة الرئيسية",
+    title: "قسم التحقيقات",
+    subtitle: "كل دليل مهم، وكل استنتاج يحتاج إلى إثبات.",
+    choose: "اختر قضيتك وابدأ التحقيق.",
+    evidence: "الأدلة",
+    statements: "أقوال المشتبه فيهم",
+    question: "من هو المشتبه به الأكثر ارتباطاً بالأدلة؟",
+    close: "إغلاق القضية",
+    open: "فتح القضية",
+    easy: "سهلة",
+    medium: "متوسطة",
+    difficulty: "الصعوبة",
+    correct: "استنتاج صحيح!",
+    wrong: "راجع الأدلة وحاول مرة أخرى.",
+    slogan: "لاحظ. فكّر. اكتشف."
+},
+
+en: {
+    back: "Back to homepage",
+    title: "Investigations",
+    subtitle: "Every clue matters. Every conclusion needs evidence.",
+    choose: "Choose your case and begin.",
+    evidence: "Evidence",
+    statements: "Suspect statements",
+    question: "Which suspect is most closely linked to the evidence?",
+    close: "Close case",
+    open: "Open case",
+    easy: "Easy",
+    medium: "Medium",
+    difficulty: "Difficulty",
+    correct: "Correct conclusion!",
+    wrong: "Review the evidence and try again.",
+    slogan: "Observe. Think. Discover."
+},
+
+he: {
+    back: "חזרה לדף הבית",
+    title: "חקירות",
+    subtitle: "כל רמז חשוב. כל מסקנה דורשת ראיות.",
+    choose: "בחרו תיק והתחילו בחקירה.",
+    evidence: "ראיות",
+    statements: "עדויות החשודים",
+    question: "איזה חשוד קשור בצורה החזקה ביותר לראיות?",
+    close: "סגירת התיק",
+    open: "פתיחת תיק",
+    easy: "קל",
+    medium: "בינוני",
+    difficulty: "רמת קושי",
+    correct: "מסקנה נכונה!",
+    wrong: "בדקו שוב את הראיות ונסו שנית.",
+    slogan: "התבוננו. חשבו. גלו."
+}
+
+};
+
 const cases = [
 
 {
-    title: "القضية 001 — اللوحة المفقودة",
-
-    story: "اختفت لوحة من معرض فني بين الساعة الرابعة والرابعة والنصف. أمامك ثلاثة مشتبه فيهم.",
-
-    evidence: [
-        "سجل المعرض يؤكد أن اللوحة كانت موجودة الساعة الرابعة.",
-        "تسجيل الكاميرا يظهر شخصاً يحمل اللوحة خارج القاعة.",
-        "تم العثور على اللوحة داخل خزانة جوليا."
-    ],
-
-    statements: [
-        "كريم: كنت في مكتب الاستقبال.",
-        "سمير: كنت أتحدث مع مدير المعرض.",
-        "جوليا: لم ألمس اللوحة اليوم."
-    ],
-
-    suspects: ["كريم", "سمير", "جوليا"],
-
+    difficulty: "easy",
     correct: 2,
 
-    explanation: "جوليا هي الأكثر ارتباطاً بالأدلة لأن اللوحة وُجدت داخل خزانتها. لكن هذا لا يكفي وحده لإثبات مسؤوليتها."
+    ar: {
+        title: "اللوحة المفقودة",
+        story: "اختفت لوحة ثمينة من معرض فني.",
+        evidence: [
+            "كانت اللوحة موجودة الساعة الرابعة.",
+            "تظهر الكاميرا شخصاً يحمل اللوحة خارج القاعة.",
+            "عُثر على اللوحة داخل خزانة جوليا."
+        ],
+        statements: [
+            "كريم: كنت في الاستقبال.",
+            "سمير: كنت أتحدث مع المدير.",
+            "جوليا: لم ألمس اللوحة."
+        ],
+        suspects: ["كريم", "سمير", "جوليا"],
+        explanation: "وجود اللوحة داخل خزانة جوليا يربطها بالقضية، لكنه لا يثبت مسؤوليتها وحده."
+    },
+
+    en: {
+        title: "The Missing Painting",
+        story: "A valuable painting disappeared from an art gallery.",
+        evidence: [
+            "The painting was present at four o'clock.",
+            "A camera shows someone carrying the painting out of the hall.",
+            "The painting was found inside Julia's locker."
+        ],
+        statements: [
+            "Karim: I was at reception.",
+            "Samir: I was talking to the manager.",
+            "Julia: I did not touch the painting."
+        ],
+        suspects: ["Karim", "Samir", "Julia"],
+        explanation: "The painting in Julia's locker links her to the case, but does not prove responsibility on its own."
+    },
+
+    he: {
+        title: "הציור הנעלם",
+        story: "ציור יקר ערך נעלם מגלריה.",
+        evidence: [
+            "הציור היה במקום בשעה ארבע.",
+            "מצלמה מראה אדם מוציא את הציור מהאולם.",
+            "הציור נמצא בארונית של ג'וליה."
+        ],
+        statements: [
+            "כרים: הייתי בקבלה.",
+            "סמיר: דיברתי עם המנהל.",
+            "ג'וליה: לא נגעתי בציור."
+        ],
+        suspects: ["כרים", "סמיר", "ג'וליה"],
+        explanation: "מציאת הציור בארונית של ג'וליה מקשרת אותה לתיק, אך אינה מוכיחה אחריות לבדה."
+    }
 },
 
 {
-    title: "القضية 002 — الكتاب النادر",
-
-    story: "اختفى كتاب تاريخي من مكتبة المدينة. يقول جميع المشتبه فيهم إنهم لم يأخذوه.",
-
-    evidence: [
-        "سجل المكتبة يؤكد أن أحمد أعاد كتاباً مختلفاً.",
-        "تسجيل الكاميرا يظهر سامي وهو يحمل الكتاب النادر.",
-        "سجل الإعارة يؤكد أن سامي لم يستعر الكتاب."
-    ],
-
-    statements: [
-        "أحمد: أعدت كتابي وغادرت.",
-        "سامي: لم أحمل الكتاب النادر.",
-        "نادين: كنت أقرأ في القاعة الثانية."
-    ],
-
-    suspects: ["أحمد", "سامي", "نادين"],
-
+    difficulty: "medium",
     correct: 1,
 
-    explanation: "تصريح سامي يتعارض مع تسجيل الكاميرا، ولذلك يحتاج إلى مزيد من التحقيق."
+    ar: {
+        title: "الكتاب النادر",
+        story: "اختفى كتاب تاريخي من مكتبة المدينة.",
+        evidence: [
+            "أعاد أحمد كتاباً مختلفاً.",
+            "تظهر الكاميرا سامي وهو يحمل الكتاب النادر.",
+            "لا يوجد سجل لاستعارة سامي للكتاب."
+        ],
+        statements: [
+            "أحمد: أعدت كتابي وغادرت.",
+            "سامي: لم أحمل الكتاب النادر.",
+            "نادين: كنت أقرأ في القاعة الثانية."
+        ],
+        suspects: ["أحمد", "سامي", "نادين"],
+        explanation: "أقوال سامي تتعارض مع تسجيل الكاميرا، ولذلك تحتاج إلى مزيد من التحقيق."
+    },
+
+    en: {
+        title: "The Rare Book",
+        story: "A historical book disappeared from the city library.",
+        evidence: [
+            "Ahmad returned a different book.",
+            "A camera shows Sami carrying the rare book.",
+            "There is no record of Sami borrowing it."
+        ],
+        statements: [
+            "Ahmad: I returned my book and left.",
+            "Sami: I never carried the rare book.",
+            "Nadine: I was reading in the second hall."
+        ],
+        suspects: ["Ahmad", "Sami", "Nadine"],
+        explanation: "Sami's statement contradicts the camera recording and requires further investigation."
+    },
+
+    he: {
+        title: "הספר הנדיר",
+        story: "ספר היסטורי נעלם מספריית העיר.",
+        evidence: [
+            "אחמד החזיר ספר אחר.",
+            "מצלמה מראה את סאמי מחזיק בספר הנדיר.",
+            "אין רישום של השאלת הספר לסאמי."
+        ],
+        statements: [
+            "אחמד: החזרתי את הספר שלי ויצאתי.",
+            "סאמי: לא החזקתי בספר הנדיר.",
+            "נדין: קראתי באולם השני."
+        ],
+        suspects: ["אחמד", "סאמי", "נדין"],
+        explanation: "העדות של סאמי סותרת את תיעוד המצלמה ודורשת בדיקה נוספת."
+    }
 },
 
 {
-    title: "القضية 003 — الرسالة الغامضة",
-
-    story: "وصلت رسالة مجهولة إلى إدارة متحف، تحتوي على معلومات عن معرض لم يُعلن عنه بعد.",
-
-    evidence: [
-        "المعلومات الموجودة في الرسالة متاحة لثلاثة موظفين.",
-        "سجل الطابعة يربط نسخة الرسالة بحساب آدم.",
-        "تم العثور على مسودة مطابقة للرسالة في ملف آدم."
-    ],
-
-    statements: [
-        "آدم: لم أكتب أي رسالة.",
-        "ليلى: كنت أراجع قائمة المعروضات.",
-        "كريم: كنت أعمل في الاستقبال."
-    ],
-
-    suspects: ["آدم", "ليلى", "كريم"],
-
+    difficulty: "medium",
     correct: 0,
 
-    explanation: "سجل الطابعة والمسودة يربطان آدم بالرسالة، ولذلك هو المشتبه به الأقرب وفق الأدلة المتاحة."
+    ar: {
+        title: "الرسالة الغامضة",
+        story: "وصلت رسالة مجهولة إلى إدارة متحف.",
+        evidence: [
+            "المعلومات متاحة لثلاثة موظفين.",
+            "سجل الطابعة يربط الرسالة بحساب آدم.",
+            "عُثر على مسودة مطابقة في ملف آدم."
+        ],
+        statements: [
+            "آدم: لم أكتب الرسالة.",
+            "ليلى: كنت أراجع المعروضات.",
+            "كريم: كنت في الاستقبال."
+        ],
+        suspects: ["آدم", "ليلى", "كريم"],
+        explanation: "سجل الطابعة والمسودة يربطان آدم بالرسالة."
+    },
+
+    en: {
+        title: "The Mysterious Letter",
+        story: "An anonymous letter arrived at a museum.",
+        evidence: [
+            "Three employees had access to the information.",
+            "Printer records link the letter to Adam's account.",
+            "A matching draft was found in Adam's file."
+        ],
+        statements: [
+            "Adam: I did not write the letter.",
+            "Layla: I was reviewing the exhibits.",
+            "Karim: I was at reception."
+        ],
+        suspects: ["Adam", "Layla", "Karim"],
+        explanation: "The printer records and matching draft link Adam to the letter."
+    },
+
+    he: {
+        title: "המכתב המסתורי",
+        story: "מכתב אנונימי הגיע להנהלת מוזיאון.",
+        evidence: [
+            "שלושה עובדים יכלו לגשת למידע.",
+            "רישומי המדפסת מקשרים את המכתב לחשבון של אדם.",
+            "טיוטה זהה נמצאה בקובץ של אדם."
+        ],
+        statements: [
+            "אדם: לא כתבתי את המכתב.",
+            "ליילא: בדקתי את המוצגים.",
+            "כרים: הייתי בקבלה."
+        ],
+        suspects: ["אדם", "ליילא", "כרים"],
+        explanation: "רישומי המדפסת והטיוטה מקשרים את אדם למכתב."
+    }
 }
 
 ];
 
-let currentCase = 0;
+let currentLanguage = "ar";
+let currentCase = null;
+let selectedAnswer = null;
+
+function changeLanguage(lang) {
+
+    if (!translations[lang]) {
+        lang = "ar";
+    }
+
+    currentLanguage = lang;
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir =
+        lang === "en" ? "ltr" : "rtl";
+
+    document.getElementById("language").value = lang;
+
+    document.querySelectorAll("[data-key]").forEach(element => {
+        element.textContent =
+            translations[lang][element.dataset.key];
+    });
+
+    try {
+        localStorage.setItem("mindLegacyLanguage", lang);
+    } catch (error) {}
+
+    renderCases();
+
+    if (currentCase !== null) {
+        renderInvestigation();
+
+        if (selectedAnswer !== null) {
+            checkAnswer(selectedAnswer);
+        }
+    }
+}
+
+function renderCases() {
+
+    const container = document.getElementById("cases");
+    const t = translations[currentLanguage];
+
+    container.replaceChildren();
+
+    cases.forEach((item, index) => {
+
+        const data = item[currentLanguage];
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const number = document.createElement("span");
+        number.className = "number";
+        number.textContent =
+            "CASE " + String(index + 1).padStart(3, "0");
+
+        const title = document.createElement("h2");
+        title.textContent = data.title;
+
+        const story = document.createElement("p");
+        story.textContent = data.story;
+
+        const difficulty = document.createElement("p");
+        difficulty.textContent =
+            t.difficulty + ": " + t[item.difficulty];
+
+        const button = document.createElement("button");
+        button.textContent = t.open;
+        button.onclick = () => openCase(index);
+
+        card.append(number, title, story, difficulty, button);
+        container.appendChild(card);
+
+    });
+}
 
 function openCase(index) {
 
     currentCase = index;
-    const selected = cases[index];
+    selectedAnswer = null;
 
     document.getElementById("investigation").style.display = "block";
-    document.getElementById("caseTitle").textContent = selected.title;
-    document.getElementById("caseStory").textContent = selected.story;
+
+    renderInvestigation();
+
+    document.getElementById("investigation").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function renderInvestigation() {
+
+    const data = cases[currentCase][currentLanguage];
+
+    document.getElementById("caseTitle").textContent = data.title;
+    document.getElementById("caseStory").textContent = data.story;
     document.getElementById("result").textContent = "";
 
     const evidenceList = document.getElementById("evidenceList");
     evidenceList.replaceChildren();
 
-    selected.evidence.forEach(function(evidence) {
+    data.evidence.forEach(evidence => {
         const item = document.createElement("div");
         item.className = "evidence";
         item.textContent = evidence;
@@ -278,7 +515,7 @@ function openCase(index) {
     const statements = document.getElementById("statements");
     statements.replaceChildren();
 
-    selected.statements.forEach(function(statement) {
+    data.statements.forEach(statement => {
         const item = document.createElement("p");
         item.textContent = statement;
         statements.appendChild(item);
@@ -287,35 +524,46 @@ function openCase(index) {
     const suspects = document.getElementById("suspects");
     suspects.replaceChildren();
 
-    selected.suspects.forEach(function(name, i) {
+    data.suspects.forEach((name, index) => {
         const button = document.createElement("button");
         button.textContent = name;
-        button.onclick = function() {
-            checkAnswer(i);
-        };
+        button.onclick = () => checkAnswer(index);
         suspects.appendChild(button);
-    });
-
-    document.getElementById("investigation").scrollIntoView({
-        behavior: "smooth"
     });
 }
 
 function checkAnswer(answer) {
 
-    const result = document.getElementById("result");
-    const selected = cases[currentCase];
+    selectedAnswer = answer;
 
-    if (answer === selected.correct) {
-        result.textContent = "استنتاج صحيح! " + selected.explanation;
+    const item = cases[currentCase];
+    const t = translations[currentLanguage];
+    const result = document.getElementById("result");
+
+    if (answer === item.correct) {
+        result.textContent =
+            t.correct + " " + item[currentLanguage].explanation;
     } else {
-        result.textContent = "راجع الأدلة والأقوال وحاول مرة أخرى.";
+        result.textContent = t.wrong;
     }
 }
 
 function closeCase() {
+
+    currentCase = null;
+    selectedAnswer = null;
+
     document.getElementById("investigation").style.display = "none";
 }
+
+let savedLanguage = "ar";
+
+try {
+    savedLanguage =
+        localStorage.getItem("mindLegacyLanguage") || "ar";
+} catch (error) {}
+
+changeLanguage(savedLanguage);
 
 </script>
 
