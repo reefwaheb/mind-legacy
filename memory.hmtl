@@ -1,0 +1,694 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory | Mind Legacy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101010;
+    color: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.8;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 25px;
+    border-bottom: 1px solid #333;
+}
+
+.brand {
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+select, input {
+    background: #202020;
+    color: white;
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+nav {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+a {
+    color: white;
+    text-decoration: none;
+}
+
+.hero {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.hero h1 {
+    font-size: 40px;
+}
+
+p {
+    color: #aaa;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.card:hover {
+    border-color: white;
+}
+
+.symbol {
+    font-size: 40px;
+}
+
+button {
+    background: white;
+    color: #101010;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #bbb;
+}
+
+#game {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 30px;
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    text-align: center;
+}
+
+#timer {
+    font-size: 42px;
+    font-weight: bold;
+}
+
+#display {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.tile {
+    background: #303030;
+    border: 1px solid #555;
+    padding: 15px;
+    min-width: 60px;
+    border-radius: 8px;
+    font-size: 24px;
+}
+
+#answer {
+    width: 100%;
+    max-width: 500px;
+}
+
+#result {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+footer {
+    text-align: center;
+    color: #888;
+    border-top: 1px solid #333;
+    padding: 30px;
+    margin-top: 50px;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">MIND LEGACY</div>
+
+    <select id="language" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="he">עברית</option>
+    </select>
+</header>
+
+<nav>
+    <a href="index.html" data-key="back"></a>
+</nav>
+
+<section class="hero">
+    <h1 data-key="title"></h1>
+    <p data-key="subtitle"></p>
+
+    <label for="difficulty" data-key="difficulty"></label>
+
+    <select id="difficulty">
+        <option value="easy" data-key="easy"></option>
+        <option value="medium" data-key="medium"></option>
+        <option value="hard" data-key="hard"></option>
+    </select>
+</section>
+
+<section class="cards">
+
+    <div class="card">
+        <div class="symbol">Aa</div>
+        <h2 data-key="words"></h2>
+        <p data-key="wordsDesc"></p>
+        <button onclick="startGame('words')" data-key="start"></button>
+    </div>
+
+    <div class="card">
+        <div class="symbol">123</div>
+        <h2 data-key="numbers"></h2>
+        <p data-key="numbersDesc"></p>
+        <button onclick="startGame('numbers')" data-key="start"></button>
+    </div>
+
+    <div class="card">
+        <div class="symbol">◇</div>
+        <h2 data-key="visual"></h2>
+        <p data-key="visualDesc"></p>
+        <button onclick="startGame('visual')" data-key="start"></button>
+    </div>
+
+</section>
+
+<section id="game" hidden>
+
+    <h2 id="gameTitle"></h2>
+
+    <p id="instruction"></p>
+
+    <div id="timer"></div>
+
+    <div id="display" dir="ltr"></div>
+
+    <div id="answerArea" hidden>
+
+        <input id="answer" type="text" autocomplete="off">
+
+        <div id="visualButtons"></div>
+
+        <button id="clearButton" onclick="clearAnswer()" data-key="clear"></button>
+
+        <button id="submitButton" onclick="checkAnswer()" data-key="submit"></button>
+
+    </div>
+
+    <div id="result" aria-live="polite"></div>
+
+    <p id="solution"></p>
+
+    <button onclick="startGame(currentGame)" data-key="retry"></button>
+
+    <button onclick="closeGame()" data-key="close"></button>
+
+</section>
+
+<footer>
+    MIND LEGACY © 2026
+    <p data-key="slogan"></p>
+</footer>
+
+<script>
+
+const translations = {
+
+ar: {
+    back: "العودة إلى الصفحة الرئيسية",
+    title: "مختبر الذاكرة",
+    subtitle: "اختبر ذاكرتك وطوّر مهارات التذكر.",
+    difficulty: "مستوى الصعوبة:",
+    easy: "سهل",
+    medium: "متوسط",
+    hard: "صعب",
+    words: "ذاكرة الكلمات",
+    wordsDesc: "احفظ مجموعة من الكلمات واسترجعها.",
+    numbers: "ذاكرة الأرقام",
+    numbersDesc: "احفظ سلسلة من الأرقام بالترتيب.",
+    visual: "الذاكرة البصرية",
+    visualDesc: "تذكر الأشكال وترتيب ظهورها.",
+    start: "ابدأ الاختبار",
+    memorize: "احفظ العناصر قبل انتهاء الوقت.",
+    recallWords: "اكتب الكلمات التي تتذكرها وافصل بينها بمسافة.",
+    recallNumbers: "اكتب الأرقام بالترتيب نفسه.",
+    recallVisual: "اختر الأشكال بالترتيب نفسه.",
+    placeholder: "اكتب إجابتك هنا",
+    submit: "تحقق من الإجابة",
+    clear: "مسح الإجابة",
+    retry: "اختبار جديد",
+    close: "إغلاق الاختبار",
+    score: "نتيجتك:",
+    solution: "الإجابة الأصلية:",
+    slogan: "لاحظ. فكّر. اكتشف."
+},
+
+en: {
+    back: "Back to homepage",
+    title: "Memory Lab",
+    subtitle: "Test and develop your memory skills.",
+    difficulty: "Difficulty:",
+    easy: "Easy",
+    medium: "Medium",
+    hard: "Hard",
+    words: "Word Memory",
+    wordsDesc: "Memorize and recall a group of words.",
+    numbers: "Number Memory",
+    numbersDesc: "Remember a sequence of numbers.",
+    visual: "Visual Memory",
+    visualDesc: "Remember shapes and their order.",
+    start: "Start test",
+    memorize: "Memorize the items before time runs out.",
+    recallWords: "Type the words you remember, separated by spaces.",
+    recallNumbers: "Enter the numbers in the same order.",
+    recallVisual: "Select the shapes in the same order.",
+    placeholder: "Enter your answer",
+    submit: "Check answer",
+    clear: "Clear answer",
+    retry: "New test",
+    close: "Close test",
+    score: "Your score:",
+    solution: "Original answer:",
+    slogan: "Observe. Think. Discover."
+},
+
+he: {
+    back: "חזרה לדף הבית",
+    title: "מעבדת הזיכרון",
+    subtitle: "בדקו ושפרו את יכולות הזיכרון שלכם.",
+    difficulty: "רמת קושי:",
+    easy: "קל",
+    medium: "בינוני",
+    hard: "קשה",
+    words: "זיכרון מילים",
+    wordsDesc: "זכרו קבוצת מילים ושחזרו אותה.",
+    numbers: "זיכרון מספרים",
+    numbersDesc: "זכרו רצף מספרים לפי הסדר.",
+    visual: "זיכרון חזותי",
+    visualDesc: "זכרו צורות ואת סדר הופעתן.",
+    start: "התחלת מבחן",
+    memorize: "זכרו את הפריטים לפני שהזמן נגמר.",
+    recallWords: "כתבו את המילים שאתם זוכרים עם רווחים ביניהן.",
+    recallNumbers: "הקלידו את המספרים באותו סדר.",
+    recallVisual: "בחרו את הצורות באותו סדר.",
+    placeholder: "הקלידו את התשובה",
+    submit: "בדיקת תשובה",
+    clear: "מחיקת תשובה",
+    retry: "מבחן חדש",
+    close: "סגירת המבחן",
+    score: "התוצאה שלכם:",
+    solution: "התשובה המקורית:",
+    slogan: "התבוננו. חשבו. גלו."
+}
+
+};
+
+const wordBanks = {
+
+ar: [
+    "كتاب", "مفتاح", "ساعة", "قلم",
+    "شجرة", "نافذة", "قمر", "كوب",
+    "مظلة", "حقيبة", "تفاح", "كرسي",
+    "ورقة", "باب", "بحر", "نجمة",
+    "جبل", "زهرة", "هاتف", "طاولة"
+],
+
+en: [
+    "Book", "Key", "Clock", "Pen",
+    "Tree", "Window", "Moon", "Cup",
+    "Umbrella", "Bag", "Apple", "Chair",
+    "Paper", "Door", "Sea", "Star",
+    "Mountain", "Flower", "Phone", "Table"
+],
+
+he: [
+    "ספר", "מפתח", "שעון", "עט",
+    "עץ", "חלון", "ירח", "כוס",
+    "מטרייה", "תיק", "תפוח", "כיסא",
+    "נייר", "דלת", "ים", "כוכב",
+    "הר", "פרח", "טלפון", "שולחן"
+]
+
+};
+
+const shapes = ["●", "■", "▲", "◆", "★", "◇", "○", "□"];
+
+const levels = {
+    easy: { count: 4, time: 15 },
+    medium: { count: 6, time: 12 },
+    hard: { count: 9, time: 10 }
+};
+
+let currentLanguage = "ar";
+let currentGame = "words";
+let sequence = [];
+let visualAnswer = [];
+let timerInterval = null;
+let phase = "closed";
+
+function changeLanguage(lang) {
+
+    if (!translations[lang]) lang = "ar";
+
+    closeGame();
+
+    currentLanguage = lang;
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir =
+        lang === "en" ? "ltr" : "rtl";
+
+    document.getElementById("language").value = lang;
+
+    document.querySelectorAll("[data-key]").forEach(element => {
+        element.textContent =
+            translations[lang][element.dataset.key];
+    });
+
+    document.getElementById("answer").placeholder =
+        translations[lang].placeholder;
+
+    try {
+        localStorage.setItem("mindLegacyLanguage", lang);
+    } catch (error) {}
+}
+
+function shuffle(items) {
+
+    const copy = [...items];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+function startGame(type) {
+
+    clearInterval(timerInterval);
+
+    currentGame = type;
+    phase = "memorize";
+
+    const t = translations[currentLanguage];
+
+    const level = levels[
+        document.getElementById("difficulty").value
+    ];
+
+    sequence = [];
+    visualAnswer = [];
+
+    if (type === "words") {
+
+        sequence = shuffle(
+            wordBanks[currentLanguage]
+        ).slice(0, level.count);
+
+    } else if (type === "numbers") {
+
+        for (let i = 0; i < level.count; i++) {
+            sequence.push(
+                String(Math.floor(Math.random() * 10))
+            );
+        }
+
+    } else {
+
+        for (let i = 0; i < level.count; i++) {
+            sequence.push(
+                shapes[Math.floor(Math.random() * shapes.length)]
+            );
+        }
+    }
+
+    document.getElementById("game").hidden = false;
+    document.getElementById("gameTitle").textContent = t[type];
+    document.getElementById("instruction").textContent = t.memorize;
+    document.getElementById("answerArea").hidden = true;
+    document.getElementById("answer").value = "";
+    document.getElementById("result").textContent = "";
+    document.getElementById("solution").textContent = "";
+
+    renderSequence(sequence);
+
+    let remaining = level.time;
+
+    document.getElementById("timer").textContent = remaining;
+
+    timerInterval = setInterval(() => {
+
+        remaining--;
+
+        document.getElementById("timer").textContent = remaining;
+
+        if (remaining <= 0) {
+            clearInterval(timerInterval);
+            showAnswerArea();
+        }
+
+    }, 1000);
+
+    document.getElementById("game").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function renderSequence(items) {
+
+    const display = document.getElementById("display");
+
+    display.replaceChildren();
+
+    items.forEach(value => {
+
+        const tile = document.createElement("div");
+
+        tile.className = "tile";
+        tile.textContent = value;
+
+        display.appendChild(tile);
+    });
+}
+
+function showAnswerArea() {
+
+    phase = "recall";
+
+    const t = translations[currentLanguage];
+
+    document.getElementById("display").replaceChildren();
+    document.getElementById("timer").textContent = "";
+    document.getElementById("answerArea").hidden = false;
+
+    const answer = document.getElementById("answer");
+    const buttons = document.getElementById("visualButtons");
+
+    buttons.replaceChildren();
+
+    answer.hidden = currentGame === "visual";
+
+    answer.dir =
+        currentGame === "numbers" ? "ltr" : "auto";
+
+    if (currentGame === "words") {
+
+        document.getElementById("instruction").textContent =
+            t.recallWords;
+
+    } else if (currentGame === "numbers") {
+
+        document.getElementById("instruction").textContent =
+            t.recallNumbers;
+
+    } else {
+
+        document.getElementById("instruction").textContent =
+            t.recallVisual;
+
+        shapes.forEach(shape => {
+
+            const button = document.createElement("button");
+
+            button.textContent = shape;
+
+            button.onclick = () => {
+
+                if (visualAnswer.length < sequence.length) {
+                    visualAnswer.push(shape);
+                    renderSequence(visualAnswer);
+                }
+            };
+
+            buttons.appendChild(button);
+        });
+    }
+
+    if (!answer.hidden) answer.focus();
+}
+
+function clearAnswer() {
+
+    if (phase !== "recall") return;
+
+    document.getElementById("answer").value = "";
+
+    visualAnswer = [];
+
+    renderSequence([]);
+}
+
+function normalize(text) {
+
+    return text
+        .toLowerCase()
+        .trim()
+        .replace(/[\u064B-\u065F]/g, "")
+        .replace(/[أإآ]/g, "ا");
+}
+
+function checkAnswer() {
+
+    if (phase !== "recall") return;
+
+    const t = translations[currentLanguage];
+
+    let answers = [];
+    let correct = 0;
+
+    const input = document.getElementById("answer").value;
+
+    if (currentGame === "words") {
+
+        answers = normalize(input)
+            .split(/[\s,،]+/)
+            .filter(Boolean);
+
+        const unique = new Set(answers);
+
+        correct = sequence.filter(word =>
+            unique.has(normalize(word))
+        ).length;
+
+    } else {
+
+        if (currentGame === "numbers") {
+
+            answers = input
+                .replace(/[٠-٩]/g, digit =>
+                    String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+                )
+                .replace(/\s/g, "")
+                .split("");
+
+        } else {
+
+            answers = visualAnswer;
+        }
+
+        correct = sequence.filter(
+            (item, index) => item === answers[index]
+        ).length;
+    }
+
+    const percentage = Math.round(
+        correct / sequence.length * 100
+    );
+
+    phase = "finished";
+
+    document.getElementById("result").textContent =
+        t.score + " " + percentage + "% (" +
+        correct + "/" + sequence.length + ")";
+
+    document.getElementById("solution").textContent =
+        t.solution + " " + sequence.join(" ");
+
+    document.getElementById("answerArea").hidden = true;
+    document.getElementById("instruction").textContent = "";
+
+    renderSequence(sequence);
+}
+
+function closeGame() {
+
+    clearInterval(timerInterval);
+
+    phase = "closed";
+
+    document.getElementById("game").hidden = true;
+}
+
+document.getElementById("language").addEventListener(
+    "change",
+    event => changeLanguage(event.target.value)
+);
+
+document.getElementById("answer").addEventListener(
+    "keydown",
+    event => {
+        if (event.key === "Enter") checkAnswer();
+    }
+);
+
+let savedLanguage = "ar";
+
+try {
+    savedLanguage =
+        localStorage.getItem("mindLegacyLanguage") || "ar";
+} catch (error) {}
+
+changeLanguage(savedLanguage);
+
+</script>
+
+</body>
+</html>
