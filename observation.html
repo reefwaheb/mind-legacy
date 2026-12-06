@@ -1,0 +1,851 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observation | Mind Legacy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101010;
+    color: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.8;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 25px;
+    border-bottom: 1px solid #333;
+}
+
+.brand {
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+select {
+    background: #202020;
+    color: white;
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+nav {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+a {
+    color: white;
+    text-decoration: none;
+}
+
+.hero {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.hero h1 {
+    font-size: 40px;
+}
+
+p {
+    color: #aaa;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+}
+
+.card:hover {
+    border-color: white;
+}
+
+.symbol {
+    font-size: 40px;
+}
+
+button {
+    background: white;
+    color: #101010;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    margin: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #bbb;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+#game {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    text-align: center;
+}
+
+#timer {
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+    gap: 10px;
+    margin: 20px auto;
+    max-width: 650px;
+    direction: ltr;
+}
+
+.tile {
+    background: #303030;
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 15px 5px;
+    font-size: 30px;
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tile.clickable {
+    cursor: pointer;
+}
+
+.tile.clickable:hover {
+    background: #555;
+}
+
+.correct {
+    color: #67d391;
+}
+
+.wrong {
+    color: #ff7777;
+}
+
+#result {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+    border-top: 1px solid #333;
+    margin-top: 50px;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">MIND LEGACY</div>
+
+    <select id="language" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="he">עברית</option>
+    </select>
+</header>
+
+<nav>
+    <a href="index.html" data-key="back"></a>
+</nav>
+
+<section class="hero">
+
+    <h1 data-key="title"></h1>
+    <p data-key="subtitle"></p>
+
+    <label for="difficulty" data-key="difficulty"></label>
+
+    <select id="difficulty">
+        <option value="easy" data-key="easy"></option>
+        <option value="medium" data-key="medium"></option>
+        <option value="hard" data-key="hard"></option>
+    </select>
+
+</section>
+
+<section class="cards">
+
+    <div class="card">
+        <div class="symbol">🔍</div>
+        <h2 data-key="different"></h2>
+        <p data-key="differentDesc"></p>
+        <button onclick="startGame('different')" data-key="start"></button>
+    </div>
+
+    <div class="card">
+        <div class="symbol">🛋️</div>
+        <h2 data-key="room"></h2>
+        <p data-key="roomDesc"></p>
+        <button onclick="startGame('room')" data-key="start"></button>
+    </div>
+
+    <div class="card">
+        <div class="symbol">❓</div>
+        <h2 data-key="missing"></h2>
+        <p data-key="missingDesc"></p>
+        <button onclick="startGame('missing')" data-key="start"></button>
+    </div>
+
+    <div class="card">
+        <div class="symbol">👁️</div>
+        <h2 data-key="change"></h2>
+        <p data-key="changeDesc"></p>
+        <button onclick="startGame('change')" data-key="start"></button>
+    </div>
+
+    <div class="card">
+        <div class="symbol">🧠</div>
+        <h2 data-key="logic"></h2>
+        <p data-key="logicDesc"></p>
+        <button onclick="startGame('logic')" data-key="start"></button>
+    </div>
+
+</section>
+
+<section id="game" hidden>
+
+    <h2 id="gameTitle"></h2>
+    <p id="instruction"></p>
+    <div id="timer"></div>
+
+    <div id="board" class="board"></div>
+
+    <div id="choices"></div>
+
+    <div id="result" aria-live="polite"></div>
+
+    <p id="explanation"></p>
+
+    <button onclick="startGame(currentGame)" data-key="retry"></button>
+
+    <button onclick="closeGame()" data-key="close"></button>
+
+</section>
+
+<footer>
+    MIND LEGACY © 2026
+    <p data-key="slogan"></p>
+</footer>
+
+<script>
+
+const translations = {
+
+ar: {
+    back: "العودة إلى الصفحة الرئيسية",
+    title: "مختبر الملاحظة",
+    subtitle: "لاحظ التفاصيل التي قد تفوت الآخرين.",
+    difficulty: "مستوى الصعوبة:",
+    easy: "سهل",
+    medium: "متوسط",
+    hard: "صعب",
+    different: "اكتشف الاختلاف",
+    differentDesc: "اعثر على الشكل المختلف.",
+    room: "تفاصيل الغرفة",
+    roomDesc: "تذكر الأشياء الموجودة في المشهد.",
+    missing: "العنصر المفقود",
+    missingDesc: "اكتشف الشيء الذي اختفى.",
+    change: "التغيير الخفي",
+    changeDesc: "حدد العنصر الذي تغير.",
+    logic: "الملاحظة والاستنتاج",
+    logicDesc: "ميز بين الحقائق والافتراضات.",
+    start: "ابدأ التحدي",
+    memorize: "راقب العناصر جيدًا قبل انتهاء الوقت.",
+    findDifferent: "اضغط على الشكل المختلف.",
+    findMissing: "أي عنصر اختفى؟",
+    findRoom: "أي عنصر كان موجودًا في المشهد؟",
+    findChange: "اضغط على المكان الذي تغير.",
+    findLogic: "هل العبارة ملاحظة أم استنتاج؟",
+    observation: "ملاحظة",
+    inference: "استنتاج",
+    correct: "إجابة صحيحة!",
+    wrong: "إجابة غير صحيحة.",
+    timeout: "انتهى الوقت!",
+    answer: "الإجابة الصحيحة:",
+    retry: "تحدٍ جديد",
+    close: "إغلاق التحدي",
+    slogan: "لاحظ. فكّر. اكتشف."
+},
+
+en: {
+    back: "Back to homepage",
+    title: "Observation Lab",
+    subtitle: "Notice details that others may miss.",
+    difficulty: "Difficulty:",
+    easy: "Easy",
+    medium: "Medium",
+    hard: "Hard",
+    different: "Spot the Difference",
+    differentDesc: "Find the different shape.",
+    room: "Room Details",
+    roomDesc: "Remember the objects in the scene.",
+    missing: "Missing Object",
+    missingDesc: "Discover which object disappeared.",
+    change: "Hidden Change",
+    changeDesc: "Identify the object that changed.",
+    logic: "Observation and Inference",
+    logicDesc: "Distinguish facts from assumptions.",
+    start: "Start challenge",
+    memorize: "Observe the items before time runs out.",
+    findDifferent: "Click the different shape.",
+    findMissing: "Which object disappeared?",
+    findRoom: "Which object was in the scene?",
+    findChange: "Click the position that changed.",
+    findLogic: "Is this an observation or an inference?",
+    observation: "Observation",
+    inference: "Inference",
+    correct: "Correct answer!",
+    wrong: "Incorrect answer.",
+    timeout: "Time is up!",
+    answer: "Correct answer:",
+    retry: "New challenge",
+    close: "Close challenge",
+    slogan: "Observe. Think. Discover."
+},
+
+he: {
+    back: "חזרה לדף הבית",
+    title: "מעבדת התבוננות",
+    subtitle: "שימו לב לפרטים שאחרים עלולים לפספס.",
+    difficulty: "רמת קושי:",
+    easy: "קל",
+    medium: "בינוני",
+    hard: "קשה",
+    different: "מצאו את ההבדל",
+    differentDesc: "מצאו את הצורה השונה.",
+    room: "פרטי החדר",
+    roomDesc: "זכרו את החפצים בתמונה.",
+    missing: "החפץ החסר",
+    missingDesc: "גלו איזה חפץ נעלם.",
+    change: "השינוי הנסתר",
+    changeDesc: "זהו את החפץ שהשתנה.",
+    logic: "תצפית והסקת מסקנות",
+    logicDesc: "הבחינו בין עובדות להשערות.",
+    start: "התחלת האתגר",
+    memorize: "התבוננו בפריטים לפני שהזמן נגמר.",
+    findDifferent: "לחצו על הצורה השונה.",
+    findMissing: "איזה חפץ נעלם?",
+    findRoom: "איזה חפץ הופיע קודם?",
+    findChange: "לחצו על המקום שהשתנה.",
+    findLogic: "האם זו תצפית או מסקנה?",
+    observation: "תצפית",
+    inference: "מסקנה",
+    correct: "תשובה נכונה!",
+    wrong: "תשובה שגויה.",
+    timeout: "הזמן נגמר!",
+    answer: "התשובה הנכונה:",
+    retry: "אתגר חדש",
+    close: "סגירת האתגר",
+    slogan: "התבוננו. חשבו. גלו."
+}
+
+};
+
+const objects = [
+    "📚", "☕", "🕰️", "🪴",
+    "🔑", "🖊️", "🎒", "💻",
+    "📱", "🛋️", "🪑", "🖼️",
+    "💡", "📷", "🎧", "📦",
+    "🧸", "🪞", "🧢", "🧩"
+];
+
+const levels = {
+    easy: { count: 6, time: 15, grid: 16 },
+    medium: { count: 9, time: 12, grid: 25 },
+    hard: { count: 12, time: 8, grid: 36 }
+};
+
+const logicQuestions = [
+
+{
+    ar: "يوجد كوب فوق الطاولة.",
+    en: "There is a cup on the table.",
+    he: "יש כוס על השולחן.",
+    answer: "observation"
+},
+
+{
+    ar: "صاحب الكوب غادر المكان بسرعة.",
+    en: "The owner of the cup left in a hurry.",
+    he: "בעל הכוס עזב במהירות.",
+    answer: "inference"
+},
+
+{
+    ar: "الشخص يرتدي معطفًا أسود.",
+    en: "The person is wearing a black coat.",
+    he: "האדם לובש מעיל שחור.",
+    answer: "observation"
+},
+
+{
+    ar: "الشخص متوتر لأنه عقد ذراعيه.",
+    en: "The person is nervous because their arms are crossed.",
+    he: "האדם לחוץ כי ידיו שלובות.",
+    answer: "inference"
+},
+
+{
+    ar: "النافذة مفتوحة.",
+    en: "The window is open.",
+    he: "החלון פתוח.",
+    answer: "observation"
+},
+
+{
+    ar: "شخص ما فتح النافذة لأنه شعر بالحر.",
+    en: "Someone opened the window because they felt hot.",
+    he: "מישהו פתח את החלון כי היה לו חם.",
+    answer: "inference"
+},
+
+{
+    ar: "يوجد كتابان على الرف.",
+    en: "There are two books on the shelf.",
+    he: "יש שני ספרים על המדף.",
+    answer: "observation"
+},
+
+{
+    ar: "صاحب الكتب يحب القراءة.",
+    en: "The owner of the books loves reading.",
+    he: "בעל הספרים אוהב לקרוא.",
+    answer: "inference"
+}
+
+];
+
+let currentLanguage = "ar";
+let currentGame = "different";
+let interval = null;
+let active = false;
+
+const board = document.getElementById("board");
+const choices = document.getElementById("choices");
+const result = document.getElementById("result");
+const instruction = document.getElementById("instruction");
+const explanation = document.getElementById("explanation");
+const timer = document.getElementById("timer");
+
+function shuffle(items) {
+
+    const copy = [...items];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+function changeLanguage(lang) {
+
+    if (!translations[lang]) lang = "ar";
+
+    closeGame();
+
+    currentLanguage = lang;
+
+    document.documentElement.lang = lang;
+
+    document.documentElement.dir =
+        lang === "en" ? "ltr" : "rtl";
+
+    document.getElementById("language").value = lang;
+
+    document.querySelectorAll("[data-key]").forEach(element => {
+
+        element.textContent =
+            translations[lang][element.dataset.key];
+    });
+
+    try {
+        localStorage.setItem("mindLegacyLanguage", lang);
+    } catch (error) {}
+}
+
+function renderBoard(items, callback = null) {
+
+    board.replaceChildren();
+
+    items.forEach((item, index) => {
+
+        const tile = document.createElement(
+            callback ? "button" : "div"
+        );
+
+        tile.className = "tile";
+        tile.textContent = item;
+
+        if (callback) {
+
+            tile.classList.add("clickable");
+
+            tile.onclick = () => {
+
+                if (active) callback(index);
+            };
+        }
+
+        board.appendChild(tile);
+    });
+}
+
+function renderChoices(items, callback) {
+
+    choices.replaceChildren();
+
+    items.forEach(item => {
+
+        const button = document.createElement("button");
+
+        button.textContent = item.label || item;
+
+        button.onclick = () => {
+
+            if (active) callback(item);
+        };
+
+        choices.appendChild(button);
+    });
+}
+
+function countdown(seconds, callback) {
+
+    clearInterval(interval);
+
+    timer.textContent = seconds;
+
+    interval = setInterval(() => {
+
+        seconds--;
+
+        timer.textContent = seconds;
+
+        if (seconds <= 0) {
+
+            clearInterval(interval);
+
+            timer.textContent = "";
+
+            callback();
+        }
+
+    }, 1000);
+}
+
+function finish(correct, answer, timeout = false) {
+
+    if (!active) return;
+
+    active = false;
+
+    clearInterval(interval);
+
+    timer.textContent = "";
+
+    const t = translations[currentLanguage];
+
+    result.className = correct ? "correct" : "wrong";
+
+    result.textContent = timeout
+        ? t.timeout
+        : correct ? t.correct : t.wrong;
+
+    explanation.textContent = t.answer + " " + answer;
+
+    document.querySelectorAll(
+        "#board button, #choices button"
+    ).forEach(button => button.disabled = true);
+}
+
+function startGame(type) {
+
+    clearInterval(interval);
+
+    currentGame = type;
+    active = true;
+
+    const t = translations[currentLanguage];
+
+    const level = levels[
+        document.getElementById("difficulty").value
+    ];
+
+    document.getElementById("game").hidden = false;
+
+    document.getElementById("gameTitle").textContent = t[type];
+
+    result.textContent = "";
+    explanation.textContent = "";
+    timer.textContent = "";
+
+    board.replaceChildren();
+    choices.replaceChildren();
+
+    const items = shuffle(objects).slice(0, level.count);
+
+    if (type === "different") {
+
+        const pairs = [
+            ["○", "●"],
+            ["◇", "◆"],
+            ["□", "■"],
+            ["▲", "△"],
+            ["☆", "★"]
+        ];
+
+        const pair = shuffle(pairs)[0];
+
+        const cells = Array(level.grid).fill(pair[0]);
+
+        const position = Math.floor(
+            Math.random() * cells.length
+        );
+
+        cells[position] = pair[1];
+
+        instruction.textContent = t.findDifferent;
+
+        renderBoard(cells, index => {
+
+            finish(index === position, pair[1]);
+        });
+
+        countdown(level.time, () => {
+
+            finish(false, pair[1], true);
+        });
+
+    } else if (type === "missing") {
+
+        instruction.textContent = t.memorize;
+
+        renderBoard(items);
+
+        const missing = shuffle(items)[0];
+
+        const remaining = items.filter(
+            item => item !== missing
+        );
+
+        const options = shuffle([
+            missing,
+            ...shuffle(objects.filter(
+                item => !items.includes(item)
+            )).slice(0, 3)
+        ]);
+
+        countdown(level.time, () => {
+
+            instruction.textContent = t.findMissing;
+
+            renderBoard(remaining);
+
+            renderChoices(options, answer => {
+
+                finish(answer === missing, missing);
+            });
+
+            countdown(15, () => {
+
+                finish(false, missing, true);
+            });
+        });
+
+    } else if (type === "room") {
+
+        instruction.textContent = t.memorize;
+
+        renderBoard(items);
+
+        const answer = shuffle(items)[0];
+
+        const options = shuffle([
+            answer,
+            ...shuffle(objects.filter(
+                item => !items.includes(item)
+            )).slice(0, 3)
+        ]);
+
+        countdown(level.time, () => {
+
+            board.replaceChildren();
+
+            instruction.textContent = t.findRoom;
+
+            renderChoices(options, choice => {
+
+                finish(choice === answer, answer);
+            });
+
+            countdown(15, () => {
+
+                finish(false, answer, true);
+            });
+        });
+
+    } else if (type === "change") {
+
+        instruction.textContent = t.memorize;
+
+        renderBoard(items);
+
+        const position = Math.floor(
+            Math.random() * items.length
+        );
+
+        const replacement = shuffle(objects.filter(
+            item => !items.includes(item)
+        ))[0];
+
+        const changed = [...items];
+
+        changed[position] = replacement;
+
+        countdown(level.time, () => {
+
+            instruction.textContent = t.findChange;
+
+            renderBoard(changed, index => {
+
+                finish(
+                    index === position,
+                    items[position] + " → " + replacement
+                );
+            });
+
+            countdown(15, () => {
+
+                finish(
+                    false,
+                    items[position] + " → " + replacement,
+                    true
+                );
+            });
+        });
+
+    } else if (type === "logic") {
+
+        const question = shuffle(logicQuestions)[0];
+
+        instruction.textContent = t.findLogic;
+
+        const statement = document.createElement("p");
+
+        statement.textContent = question[currentLanguage];
+
+        statement.style.fontSize = "22px";
+
+        board.appendChild(statement);
+
+        renderChoices([
+
+            { label: t.observation, value: "observation" },
+
+            { label: t.inference, value: "inference" }
+
+        ], choice => {
+
+            finish(
+                choice.value === question.answer,
+                t[question.answer]
+            );
+        });
+
+        countdown(level.time, () => {
+
+            finish(false, t[question.answer], true);
+        });
+    }
+
+    document.getElementById("game").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function closeGame() {
+
+    clearInterval(interval);
+
+    active = false;
+
+    document.getElementById("game").hidden = true;
+}
+
+document.getElementById("language").addEventListener(
+    "change",
+    event => changeLanguage(event.target.value)
+);
+
+let savedLanguage = "ar";
+
+try {
+
+    savedLanguage =
+        localStorage.getItem("mindLegacyLanguage") || "ar";
+
+} catch (error) {}
+
+changeLanguage(savedLanguage);
+
+</script>
+
+</body>
+</html>
