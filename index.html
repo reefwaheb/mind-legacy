@@ -13,15 +13,28 @@
 body {
     margin: 0;
     background: #101010;
-    color: #ffffff;
+    color: white;
     font-family: Arial, sans-serif;
 }
 header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
     padding: 25px;
-    text-align: center;
     border-bottom: 1px solid #333;
-    letter-spacing: 5px;
+}
+.brand {
     font-weight: bold;
+    letter-spacing: 3px;
+}
+select {
+    background: #202020;
+    color: white;
+    padding: 10px;
+    border: 1px solid #555;
+    border-radius: 6px;
 }
 .hero {
     text-align: center;
@@ -33,27 +46,26 @@ header {
 }
 h1 {
     font-size: clamp(35px, 7vw, 70px);
-    letter-spacing: 5px;
-    margin: 20px 0;
+    letter-spacing: 4px;
 }
-.hero p {
-    color: #aaaaaa;
-    font-size: 20px;
+p {
+    color: #aaa;
     line-height: 1.8;
 }
-button {
-    background: #ffffff;
+button, .link {
+    display: inline-block;
+    background: white;
     color: #101010;
+    padding: 13px 25px;
     border: none;
-    padding: 15px 35px;
     border-radius: 8px;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
+    text-decoration: none;
     cursor: pointer;
-    transition: 0.3s;
 }
-button:hover {
-    background: #bbbbbb;
+button:hover, .link:hover {
+    background: #bbb;
 }
 .sections {
     display: grid;
@@ -61,12 +73,12 @@ button:hover {
     gap: 20px;
     max-width: 1100px;
     margin: auto;
-    padding: 30px;
+    padding: 25px;
 }
 .card {
     background: #1c1c1c;
     border: 1px solid #383838;
-    padding: 40px 20px;
+    padding: 35px 20px;
     border-radius: 12px;
     text-align: center;
     transition: 0.3s;
@@ -74,91 +86,205 @@ button:hover {
 .card:hover {
     transform: translateY(-5px);
     background: #292929;
-    border-color: #ffffff;
 }
 .symbol {
     font-size: 40px;
     filter: grayscale(100%);
 }
-.card p {
-    color: #aaaaaa;
-    line-height: 1.7;
-}
 .section-title {
     text-align: center;
     margin-top: 40px;
 }
+.soon {
+    color: #aaa;
+    font-size: 14px;
+}
 footer {
     text-align: center;
     padding: 30px;
-    color: #888888;
-    border-top: 1px solid #333333;
+    color: #aaa;
+    border-top: 1px solid #333;
 }
 </style>
 </head>
 
 <body>
 
-<header>MIND LEGACY</header>
+<header>
+    <div class="brand">MIND LEGACY</div>
+
+    <select id="language" aria-label="Language" onchange="changeLanguage(this.value)">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="he">עברית</option>
+    </select>
+</header>
 
 <section class="hero">
     <div class="logo">◎</div>
     <h1>MIND LEGACY</h1>
-    <h2>انظر أبعد مما تراه</h2>
-    <p>لاحظ. فكّر. اكتشف.</p>
-    <p>عالم من المعرفة والغموض والتفكير المنطقي.</p>
+    <h2 data-key="headline"></h2>
+    <p data-key="slogan"></p>
+    <p data-key="description"></p>
 
-    <button onclick="document.getElementById('sections').scrollIntoView({behavior:'smooth'})">
-        ابدأ رحلتك الآن
-    </button>
+    <button data-key="start" onclick="document.getElementById('sections').scrollIntoView({behavior:'smooth'})"></button>
 </section>
 
-<h2 class="section-title">اكتشف عالم العقل</h2>
+<h2 class="section-title" data-key="explore"></h2>
 
 <section class="sections" id="sections">
 
     <div class="card">
         <div class="symbol">🔎</div>
-        <h2>التحقيقات</h2>
-        <p>حل القضايا الغامضة واكتشف الحقيقة من خلال الأدلة.</p>
+        <h2 data-key="investigations"></h2>
+        <p data-key="investigationsDesc"></p>
+        <a class="link" href="investigations.html" data-key="enter"></a>
     </div>
 
     <div class="card">
         <div class="symbol">🧠</div>
-        <h2>الذاكرة</h2>
-        <p>اختبر ذاكرتك وطور مهارات التذكر.</p>
+        <h2 data-key="memory"></h2>
+        <p data-key="memoryDesc"></p>
+        <span class="soon" data-key="soon"></span>
     </div>
 
     <div class="card">
         <div class="symbol">👁️</div>
-        <h2>الملاحظة</h2>
-        <p>اكتشف التفاصيل التي قد لا ينتبه إليها الآخرون.</p>
+        <h2 data-key="observation"></h2>
+        <p data-key="observationDesc"></p>
+        <span class="soon" data-key="soon"></span>
     </div>
 
     <div class="card">
         <div class="symbol">🎭</div>
-        <h2>علم النفس</h2>
-        <p>تعرف على السلوك البشري وطريقة التفكير.</p>
+        <h2 data-key="psychology"></h2>
+        <p data-key="psychologyDesc"></p>
+        <span class="soon" data-key="soon"></span>
     </div>
 
     <div class="card">
         <div class="symbol">🧩</div>
-        <h2>الألغاز</h2>
-        <p>اختبر مهاراتك في المنطق والاستنتاج.</p>
+        <h2 data-key="puzzles"></h2>
+        <p data-key="puzzlesDesc"></p>
+        <span class="soon" data-key="soon"></span>
     </div>
 
     <div class="card">
         <div class="symbol">🏆</div>
-        <h2>الإنجازات</h2>
-        <p>تابع تقدمك واكتشف مستويات جديدة.</p>
+        <h2 data-key="achievements"></h2>
+        <p data-key="achievementsDesc"></p>
+        <span class="soon" data-key="soon"></span>
     </div>
 
 </section>
 
 <footer>
-    <p>MIND LEGACY © 2026</p>
-    <p>لاحظ • فكّر • اكتشف</p>
+    MIND LEGACY © 2026
+    <p data-key="slogan"></p>
 </footer>
+
+<script>
+
+const translations = {
+
+ar: {
+    headline: "انظر أبعد مما تراه",
+    slogan: "لاحظ. فكّر. اكتشف.",
+    description: "عالم من المعرفة والغموض والتفكير المنطقي.",
+    start: "ابدأ رحلتك الآن",
+    explore: "اكتشف عالم العقل",
+    investigations: "التحقيقات",
+    investigationsDesc: "حل القضايا الغامضة من خلال الأدلة.",
+    memory: "الذاكرة",
+    memoryDesc: "اختبر ذاكرتك وطور مهارات التذكر.",
+    observation: "الملاحظة",
+    observationDesc: "اكتشف التفاصيل التي لا ينتبه إليها الآخرون.",
+    psychology: "علم النفس",
+    psychologyDesc: "تعرف على السلوك البشري وطريقة التفكير.",
+    puzzles: "الألغاز",
+    puzzlesDesc: "اختبر مهارات المنطق والاستنتاج.",
+    achievements: "الإنجازات",
+    achievementsDesc: "تابع تقدمك واكتشف مستويات جديدة.",
+    enter: "دخول القسم",
+    soon: "قريباً"
+},
+
+en: {
+    headline: "See beyond the obvious",
+    slogan: "Observe. Think. Discover.",
+    description: "A world of knowledge, mystery and logical thinking.",
+    start: "Start your journey",
+    explore: "Explore the mind",
+    investigations: "Investigations",
+    investigationsDesc: "Solve mysteries through evidence.",
+    memory: "Memory",
+    memoryDesc: "Test and improve your memory.",
+    observation: "Observation",
+    observationDesc: "Discover details others may overlook.",
+    psychology: "Psychology",
+    psychologyDesc: "Learn about human behavior and thinking.",
+    puzzles: "Puzzles",
+    puzzlesDesc: "Challenge your logical thinking.",
+    achievements: "Achievements",
+    achievementsDesc: "Track your progress and discover new levels.",
+    enter: "Enter section",
+    soon: "Coming soon"
+},
+
+he: {
+    headline: "לראות מעבר למובן מאליו",
+    slogan: "התבוננו. חשבו. גלו.",
+    description: "עולם של ידע, מסתורין וחשיבה הגיונית.",
+    start: "התחילו את המסע",
+    explore: "גלו את עולם החשיבה",
+    investigations: "חקירות",
+    investigationsDesc: "פתרו תעלומות באמצעות ראיות.",
+    memory: "זיכרון",
+    memoryDesc: "בדקו ושפרו את הזיכרון שלכם.",
+    observation: "התבוננות",
+    observationDesc: "גלו פרטים שאחרים עלולים לפספס.",
+    psychology: "פסיכולוגיה",
+    psychologyDesc: "למדו על התנהגות אנושית וחשיבה.",
+    puzzles: "חידות",
+    puzzlesDesc: "אתגרו את החשיבה ההגיונית שלכם.",
+    achievements: "הישגים",
+    achievementsDesc: "עקבו אחר ההתקדמות שלכם וגלו רמות חדשות.",
+    enter: "כניסה למדור",
+    soon: "בקרוב"
+}
+
+};
+
+function changeLanguage(lang) {
+
+    if (!translations[lang]) {
+        lang = "ar";
+    }
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+
+    document.querySelectorAll("[data-key]").forEach(function(element) {
+        const key = element.getAttribute("data-key");
+        element.textContent = translations[lang][key];
+    });
+
+    document.getElementById("language").value = lang;
+
+    try {
+        localStorage.setItem("mindLegacyLanguage", lang);
+    } catch (error) {}
+}
+
+let savedLanguage = "ar";
+
+try {
+    savedLanguage = localStorage.getItem("mindLegacyLanguage") || "ar";
+} catch (error) {}
+
+changeLanguage(savedLanguage);
+
+</script>
 
 </body>
 </html>
