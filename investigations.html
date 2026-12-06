@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التحقيقات | Mind Legacy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: #101010;
+    color: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.8;
+}
+header {
+    padding: 25px;
+    text-align: center;
+    border-bottom: 1px solid #333;
+    letter-spacing: 4px;
+}
+nav {
+    padding: 20px;
+    max-width: 1100px;
+    margin: auto;
+}
+a {
+    color: white;
+    text-decoration: none;
+}
+.hero {
+    text-align: center;
+    padding: 40px 20px;
+}
+.hero h1 {
+    font-size: 40px;
+}
+.hero p {
+    color: #aaa;
+}
+.cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+.card {
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    padding: 25px;
+    border-radius: 12px;
+    transition: 0.3s;
+}
+.card:hover {
+    background: #292929;
+    border-color: white;
+}
+.card p {
+    color: #aaa;
+}
+.number {
+    color: #999;
+    font-size: 14px;
+}
+button {
+    background: white;
+    color: #101010;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 5px;
+}
+button:hover {
+    background: #bbb;
+}
+#investigation {
+    display: none;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+}
+.evidence {
+    background: #292929;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+#result {
+    padding: 15px;
+    font-weight: bold;
+}
+footer {
+    text-align: center;
+    color: #888;
+    border-top: 1px solid #333;
+    padding: 30px;
+    margin-top: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>MIND LEGACY</header>
+
+<nav>
+    <a href="index.html">العودة إلى الصفحة الرئيسية</a>
+</nav>
+
+<section class="hero">
+    <h1>قسم التحقيقات</h1>
+    <p>كل دليل مهم، وكل استنتاج يحتاج إلى إثبات.</p>
+    <p>اختر قضيتك وابدأ التحقيق.</p>
+</section>
+
+<section class="cases">
+
+    <div class="card">
+        <span class="number">CASE 001</span>
+        <h2>اللوحة المفقودة</h2>
+        <p>اختفت لوحة ثمينة من معرض فني.</p>
+        <p>الصعوبة: سهلة</p>
+        <button onclick="openCase(0)">فتح القضية</button>
+    </div>
+
+    <div class="card">
+        <span class="number">CASE 002</span>
+        <h2>الكتاب النادر</h2>
+        <p>اختفى كتاب تاريخي من مكتبة قديمة.</p>
+        <p>الصعوبة: متوسطة</p>
+        <button onclick="openCase(1)">فتح القضية</button>
+    </div>
+
+    <div class="card">
+        <span class="number">CASE 003</span>
+        <h2>الرسالة الغامضة</h2>
+        <p>وصلت رسالة مجهولة إلى إدارة متحف.</p>
+        <p>الصعوبة: متوسطة</p>
+        <button onclick="openCase(2)">فتح القضية</button>
+    </div>
+
+</section>
+
+<section id="investigation">
+    <h2 id="caseTitle"></h2>
+    <p id="caseStory"></p>
+
+    <h3>الأدلة</h3>
+    <div id="evidenceList"></div>
+
+    <h3>أقوال المشتبه فيهم</h3>
+    <div id="statements"></div>
+
+    <h3>من هو المشتبه به الأكثر ارتباطاً بالأدلة؟</h3>
+    <div id="suspects"></div>
+
+    <div id="result" aria-live="polite"></div>
+
+    <button onclick="closeCase()">إغلاق القضية</button>
+</section>
+
+<footer>
+    MIND LEGACY © 2026
+    <p>لاحظ • فكّر • اكتشف</p>
+</footer>
+
+<script>
+
+const cases = [
+
+{
+    title: "القضية 001 — اللوحة المفقودة",
+
+    story: "اختفت لوحة من معرض فني بين الساعة الرابعة والرابعة والنصف. أمامك ثلاثة مشتبه فيهم.",
+
+    evidence: [
+        "سجل المعرض يؤكد أن اللوحة كانت موجودة الساعة الرابعة.",
+        "تسجيل الكاميرا يظهر شخصاً يحمل اللوحة خارج القاعة.",
+        "تم العثور على اللوحة داخل خزانة جوليا."
+    ],
+
+    statements: [
+        "كريم: كنت في مكتب الاستقبال.",
+        "سمير: كنت أتحدث مع مدير المعرض.",
+        "جوليا: لم ألمس اللوحة اليوم."
+    ],
+
+    suspects: ["كريم", "سمير", "جوليا"],
+
+    correct: 2,
+
+    explanation: "جوليا هي الأكثر ارتباطاً بالأدلة لأن اللوحة وُجدت داخل خزانتها. لكن هذا لا يكفي وحده لإثبات مسؤوليتها."
+},
+
+{
+    title: "القضية 002 — الكتاب النادر",
+
+    story: "اختفى كتاب تاريخي من مكتبة المدينة. يقول جميع المشتبه فيهم إنهم لم يأخذوه.",
+
+    evidence: [
+        "سجل المكتبة يؤكد أن أحمد أعاد كتاباً مختلفاً.",
+        "تسجيل الكاميرا يظهر سامي وهو يحمل الكتاب النادر.",
+        "سجل الإعارة يؤكد أن سامي لم يستعر الكتاب."
+    ],
+
+    statements: [
+        "أحمد: أعدت كتابي وغادرت.",
+        "سامي: لم أحمل الكتاب النادر.",
+        "نادين: كنت أقرأ في القاعة الثانية."
+    ],
+
+    suspects: ["أحمد", "سامي", "نادين"],
+
+    correct: 1,
+
+    explanation: "تصريح سامي يتعارض مع تسجيل الكاميرا، ولذلك يحتاج إلى مزيد من التحقيق."
+},
+
+{
+    title: "القضية 003 — الرسالة الغامضة",
+
+    story: "وصلت رسالة مجهولة إلى إدارة متحف، تحتوي على معلومات عن معرض لم يُعلن عنه بعد.",
+
+    evidence: [
+        "المعلومات الموجودة في الرسالة متاحة لثلاثة موظفين.",
+        "سجل الطابعة يربط نسخة الرسالة بحساب آدم.",
+        "تم العثور على مسودة مطابقة للرسالة في ملف آدم."
+    ],
+
+    statements: [
+        "آدم: لم أكتب أي رسالة.",
+        "ليلى: كنت أراجع قائمة المعروضات.",
+        "كريم: كنت أعمل في الاستقبال."
+    ],
+
+    suspects: ["آدم", "ليلى", "كريم"],
+
+    correct: 0,
+
+    explanation: "سجل الطابعة والمسودة يربطان آدم بالرسالة، ولذلك هو المشتبه به الأقرب وفق الأدلة المتاحة."
+}
+
+];
+
+let currentCase = 0;
+
+function openCase(index) {
+
+    currentCase = index;
+    const selected = cases[index];
+
+    document.getElementById("investigation").style.display = "block";
+    document.getElementById("caseTitle").textContent = selected.title;
+    document.getElementById("caseStory").textContent = selected.story;
+    document.getElementById("result").textContent = "";
+
+    const evidenceList = document.getElementById("evidenceList");
+    evidenceList.replaceChildren();
+
+    selected.evidence.forEach(function(evidence) {
+        const item = document.createElement("div");
+        item.className = "evidence";
+        item.textContent = evidence;
+        evidenceList.appendChild(item);
+    });
+
+    const statements = document.getElementById("statements");
+    statements.replaceChildren();
+
+    selected.statements.forEach(function(statement) {
+        const item = document.createElement("p");
+        item.textContent = statement;
+        statements.appendChild(item);
+    });
+
+    const suspects = document.getElementById("suspects");
+    suspects.replaceChildren();
+
+    selected.suspects.forEach(function(name, i) {
+        const button = document.createElement("button");
+        button.textContent = name;
+        button.onclick = function() {
+            checkAnswer(i);
+        };
+        suspects.appendChild(button);
+    });
+
+    document.getElementById("investigation").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function checkAnswer(answer) {
+
+    const result = document.getElementById("result");
+    const selected = cases[currentCase];
+
+    if (answer === selected.correct) {
+        result.textContent = "استنتاج صحيح! " + selected.explanation;
+    } else {
+        result.textContent = "راجع الأدلة والأقوال وحاول مرة أخرى.";
+    }
+}
+
+function closeCase() {
+    document.getElementById("investigation").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
