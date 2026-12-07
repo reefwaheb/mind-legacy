@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psychology | Mind Legacy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101010;
+    color: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.8;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 25px;
+    border-bottom: 1px solid #333;
+}
+
+.brand {
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+select {
+    background: #202020;
+    color: white;
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: 6px;
+}
+
+nav {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+a {
+    color: white;
+    text-decoration: none;
+}
+
+.hero {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.hero h1 {
+    font-size: 40px;
+}
+
+p {
+    color: #aaa;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+}
+
+.card:hover {
+    border-color: white;
+}
+
+.symbol {
+    font-size: 40px;
+}
+
+button {
+    background: white;
+    color: #101010;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    margin: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ccc;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.8;
+}
+
+#quiz {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 15px;
+    background: #303030;
+    color: white;
+    border: 1px solid #555;
+}
+
+.option:hover {
+    background: #444;
+}
+
+.correct {
+    background: #176b40 !important;
+    color: white;
+}
+
+.wrong {
+    background: #8b2525 !important;
+    color: white;
+}
+
+.progress {
+    height: 8px;
+    background: #333;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+#progressBar {
+    height: 100%;
+    width: 0%;
+    background: white;
+    transition: width 0.3s;
+}
+
+#feedback {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#score {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+    border-top: 1px solid #333;
+    margin-top: 50px;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">MIND LEGACY</div>
+
+    <select id="language" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="he">עברית</option>
+    </select>
+</header>
+
+<nav>
+    <a href="index.html" data-key="back"></a>
+</nav>
+
+<section class="hero">
+    <h1 data-key="title"></h1>
+    <p data-key="subtitle"></p>
+</section>
+
+<section id="cards" class="cards"></section>
+
+<section id="quiz" hidden>
+
+    <h2 id="categoryTitle"></h2>
+
+    <div id="score"></div>
+
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <h3 id="question"></h3>
+
+    <div id="options"></div>
+
+    <div id="feedback" aria-live="polite"></div>
+
+    <p id="explanation"></p>
+
+    <button id="next" data-key="next" hidden></button>
+
+    <button onclick="closeQuiz()" data-key="close"></button>
+
+</section>
+
+<footer>
+    MIND LEGACY © 2026
+    <p data-key="slogan"></p>
+</footer>
+
+<script>
+
+const translations = {
+
+ar: {
+    back: "العودة إلى الصفحة الرئيسية",
+    title: "مختبر علم النفس",
+    subtitle: "افهم السلوك البشري وطوّر تفكيرك النقدي.",
+    body: "لغة الجسد",
+    emotions: "فهم المشاعر",
+    thinking: "التفكير النقدي",
+    bias: "الانحيازات النفسية",
+    social: "المواقف الاجتماعية",
+    start: "ابدأ الاختبار",
+    next: "السؤال التالي",
+    close: "إغلاق الاختبار",
+    correct: "إجابة صحيحة!",
+    wrong: "إجابة غير صحيحة",
+    score: "النقاط",
+    finished: "انتهى الاختبار!",
+    retry: "إعادة الاختبار",
+    slogan: "لاحظ. فكّر. اكتشف."
+},
+
+en: {
+    back: "Back to homepage",
+    title: "Psychology Lab",
+    subtitle: "Understand human behavior and develop critical thinking.",
+    body: "Body Language",
+    emotions: "Understanding Emotions",
+    thinking: "Critical Thinking",
+    bias: "Cognitive Biases",
+    social: "Social Situations",
+    start: "Start quiz",
+    next: "Next question",
+    close: "Close quiz",
+    correct: "Correct answer!",
+    wrong: "Incorrect answer",
+    score: "Score",
+    finished: "Quiz completed!",
+    retry: "Try again",
+    slogan: "Observe. Think. Discover."
+},
+
+he: {
+    back: "חזרה לדף הבית",
+    title: "מעבדת פסיכולוגיה",
+    subtitle: "הבינו התנהגות אנושית ופתחו חשיבה ביקורתית.",
+    body: "שפת גוף",
+    emotions: "הבנת רגשות",
+    thinking: "חשיבה ביקורתית",
+    bias: "הטיות קוגניטיביות",
+    social: "מצבים חברתיים",
+    start: "התחלת המבחן",
+    next: "השאלה הבאה",
+    close: "סגירת המבחן",
+    correct: "תשובה נכונה!",
+    wrong: "תשובה שגויה",
+    score: "ניקוד",
+    finished: "המבחן הסתיים!",
+    retry: "נסו שוב",
+    slogan: "התבוננו. חשבו. גלו."
+}
+
+};
+
+const questions = {
+
+body: [
+
+{
+    ar: [
+        "شخص عقد ذراعيه. ماذا يعني ذلك؟",
+        ["أنه يكذب", "قد توجد أسباب مختلفة", "أنه غاضب بالتأكيد"],
+        "عقد الذراعين قد يرتبط بالبرد أو الراحة أو التوتر. لا يكفي لتحديد المشاعر."
+    ],
+    en: [
+        "Someone crosses their arms. What does it mean?",
+        ["They are lying", "There may be different reasons", "They are definitely angry"],
+        "Crossed arms can reflect comfort, cold or tension. Context matters."
+    ],
+    he: [
+        "אדם משלב ידיים. מה זה אומר?",
+        ["הוא משקר", "ייתכנו סיבות שונות", "הוא בוודאות כועס"],
+        "שילוב ידיים יכול לנבוע מקור, נוחות או מתח. ההקשר חשוב."
+    ],
+    answer: 1
+},
+
+{
+    ar: [
+        "شخص يتجنب التواصل البصري. هل هذا دليل على الكذب؟",
+        ["نعم دائمًا", "نعم إذا كان متوترًا", "لا"],
+        "تجنب النظر قد يكون بسبب الخجل أو التركيز أو اختلاف العادات."
+    ],
+    en: [
+        "Someone avoids eye contact. Does this prove lying?",
+        ["Always", "Yes, if nervous", "No"],
+        "Eye contact varies with shyness, concentration and personal habits."
+    ],
+    he: [
+        "אדם נמנע מקשר עין. האם זו הוכחה לשקר?",
+        ["תמיד", "כן, אם הוא לחוץ", "לא"],
+        "קשר עין משתנה בהתאם לביישנות, ריכוז והרגלים אישיים."
+    ],
+    answer: 2
+},
+
+{
+    ar: [
+        "ما أفضل طريقة لفهم حركة جسدية؟",
+        ["دراسة السياق", "الحكم بسرعة", "الاعتماد على الحركة وحدها"],
+        "السياق والمعلومات الإضافية يساعدان على تجنب الاستنتاجات الخاطئة."
+    ],
+    en: [
+        "What is the best way to understand a gesture?",
+        ["Consider the context", "Judge quickly", "Use the gesture alone"],
+        "Context and additional information reduce mistaken conclusions."
+    ],
+    he: [
+        "מהי הדרך הטובה ביותר להבין מחווה?",
+        ["לבחון את ההקשר", "לשפוט במהירות", "להסתמך רק על המחווה"],
+        "הקשר ומידע נוסף עוזרים להימנע ממסקנות שגויות."
+    ],
+    answer: 0
+}
+
+],
+
+emotions: [
+
+{
+    ar: [
+        "صديقك هادئ أكثر من المعتاد. ماذا تفعل؟",
+        ["تفترض أنه غاضب منك", "تسأله بلطف كيف حاله", "تتهمه بإخفاء شيء"],
+        "السؤال بلطف أفضل من افتراض مشاعر الآخرين."
+    ],
+    en: [
+        "Your friend is quieter than usual. What should you do?",
+        ["Assume they are angry at you", "Kindly ask how they are", "Accuse them of hiding something"],
+        "A respectful question is better than assuming someone's feelings."
+    ],
+    he: [
+        "חבר שקט מהרגיל. מה כדאי לעשות?",
+        ["להניח שהוא כועס עליך", "לשאול בעדינות לשלומו", "להאשים אותו בהסתרה"],
+        "שאלה מכבדת עדיפה על הנחות לגבי רגשות."
+    ],
+    answer: 1
+},
+
+{
+    ar: [
+        "هل يمكن أن يشعر الإنسان بالفرح والحزن معًا؟",
+        ["نعم", "لا", "فقط في الأحلام"],
+        "المشاعر المختلطة جزء طبيعي من التجربة الإنسانية."
+    ],
+    en: [
+        "Can someone feel happy and sad at the same time?",
+        ["Yes", "No", "Only in dreams"],
+        "Mixed emotions are a normal human experience."
+    ],
+    he: [
+        "האם אפשר להרגיש שמחה ועצב בו זמנית?",
+        ["כן", "לא", "רק בחלומות"],
+        "רגשות מעורבים הם חלק טבעי מהחוויה האנושית."
+    ],
+    answer: 0
+},
+
+{
+    ar: [
+        "هل الابتسامة تعني دائمًا السعادة؟",
+        ["نعم", "لا", "فقط عند الأصدقاء"],
+        "قد يبتسم الشخص بسبب الفرح أو المجاملة أو التوتر."
+    ],
+    en: [
+        "Does a smile always mean happiness?",
+        ["Yes", "No", "Only with friends"],
+        "A smile may reflect happiness, politeness or nervousness."
+    ],
+    he: [
+        "האם חיוך תמיד מעיד על אושר?",
+        ["כן", "לא", "רק עם חברים"],
+        "חיוך יכול לנבוע משמחה, נימוס או מתח."
+    ],
+    answer: 1
+}
+
+],
+
+thinking: [
+
+{
+    ar: [
+        "لديك فرضية ولكن ظهر دليل يعارضها. ماذا تفعل؟",
+        ["تتجاهل الدليل", "تعيد تقييم الفرضية", "تتمسك برأيك"],
+        "التفكير النقدي يتطلب تعديل الاستنتاجات عند ظهور أدلة جديدة."
+    ],
+    en: [
+        "New evidence contradicts your theory. What should you do?",
+        ["Ignore it", "Reevaluate your theory", "Keep your opinion"],
+        "Critical thinking requires updating conclusions when evidence changes."
+    ],
+    he: [
+        "ראיה חדשה סותרת את ההשערה שלך. מה תעשה?",
+        ["תתעלם ממנה", "תבחן מחדש את ההשערה", "תישאר בדעתך"],
+        "חשיבה ביקורתית דורשת עדכון מסקנות בהתאם לראיות."
+    ],
+    answer: 1
+},
+
+{
+    ar: [
+        "أي عبارة تمثل حقيقة قابلة للملاحظة؟",
+        ["النافذة مفتوحة", "صاحب الغرفة مهمل", "الشخص خائف"],
+        "النافذة المفتوحة حقيقة مرئية، أما العبارتان الأخريان فهما استنتاجان."
+    ],
+    en: [
+        "Which statement is directly observable?",
+        ["The window is open", "The owner is careless", "The person is afraid"],
+        "An open window is observable. The other statements are interpretations."
+    ],
+    he: [
+        "איזו אמירה מתארת עובדה שניתן לראות?",
+        ["החלון פתוח", "בעל החדר רשלן", "האדם מפחד"],
+        "חלון פתוח הוא עובדה נצפית. שאר האמירות הן פרשנויות."
+    ],
+    answer: 0
+},
+
+{
+    ar: [
+        "سمعت إشاعة من شخص واحد. ما الخطوة الأفضل؟",
+        ["تنشرها", "تصدقها فورًا", "تتحقق من مصادر موثوقة"],
+        "التحقق من المصادر يقلل انتشار المعلومات الخاطئة."
+    ],
+    en: [
+        "You hear a rumor from one person. What is best?",
+        ["Share it", "Believe it immediately", "Check reliable sources"],
+        "Checking reliable sources reduces misinformation."
+    ],
+    he: [
+        "שמעת שמועה מאדם אחד. מה כדאי לעשות?",
+        ["להפיץ אותה", "להאמין מיד", "לבדוק מקורות אמינים"],
+        "בדיקת מקורות אמינים מפחיתה מידע שגוי."
+    ],
+    answer: 2
+}
+
+],
+
+bias: [
+
+{
+    ar: [
+        "البحث فقط عن أدلة تؤيد رأيك يسمى:",
+        ["الذاكرة البصرية", "الانحياز التأكيدي", "التعاطف"],
+        "الانحياز التأكيدي هو الميل لتفضيل المعلومات التي تدعم معتقداتنا."
+    ],
+    en: [
+        "Looking only for evidence supporting your opinion is called:",
+        ["Visual memory", "Confirmation bias", "Empathy"],
+        "Confirmation bias favors information supporting existing beliefs."
+    ],
+    he: [
+        "חיפוש ראיות שתומכות רק בדעתך נקרא:",
+        ["זיכרון חזותי", "הטיית אישור", "אמפתיה"],
+        "הטיית אישור היא נטייה להעדיף מידע שתומך באמונות קיימות."
+    ],
+    answer: 1
+},
+
+{
+    ar: [
+        "شخص كوّن رأيًا كاملًا عن آخر من الانطباع الأول. ما المشكلة؟",
+        ["قد يكون حكمه متسرعًا", "رأيه صحيح دائمًا", "لا توجد مشكلة"],
+        "الانطباعات الأولى لا توفر معلومات كافية عن شخصية الإنسان."
+    ],
+    en: [
+        "Someone judges a person entirely by a first impression. What is the problem?",
+        ["The judgment may be premature", "It is always correct", "There is no problem"],
+        "First impressions provide limited information about a person."
+    ],
+    he: [
+        "אדם שופט מישהו רק לפי רושם ראשוני. מה הבעיה?",
+        ["השיפוט עלול להיות פזיז", "הוא תמיד נכון", "אין בעיה"],
+        "רושם ראשוני מספק מידע מוגבל על האדם."
+    ],
+    answer: 0
+},
+
+{
+    ar: [
+        "كيف تقلل تأثير الانحياز التأكيدي؟",
+        ["تتجاهل الآراء الأخرى", "تثق بحدسك فقط", "تبحث عن أدلة تعارض رأيك"],
+        "فحص الأدلة المعارضة يساعد على تقييم الأفكار بصورة أكثر توازنًا."
+    ],
+    en: [
+        "How can you reduce confirmation bias?",
+        ["Ignore other views", "Trust intuition alone", "Look for opposing evidence"],
+        "Considering opposing evidence improves balanced judgment."
+    ],
+    he: [
+        "כיצד ניתן להפחית הטיית אישור?",
+        ["להתעלם מדעות אחרות", "לסמוך רק על תחושת בטן", "לחפש ראיות מנוגדות"],
+        "בחינת ראיות מנוגדות מסייעת לשיפוט מאוזן."
+    ],
+    answer: 2
+}
+
+],
+
+social: [
+
+{
+    ar: [
+        "شخص يختلف معك في الرأي. ما التصرف الأفضل؟",
+        ["تستمع إلى وجهة نظره", "تقاطعه", "تسخر منه"],
+        "الاستماع باحترام يساعد على فهم وجهات النظر المختلفة."
+    ],
+    en: [
+        "Someone disagrees with you. What is best?",
+        ["Listen to their perspective", "Interrupt them", "Mock them"],
+        "Respectful listening helps people understand different perspectives."
+    ],
+    he: [
+        "אדם אינו מסכים איתך. מה כדאי לעשות?",
+        ["להקשיב לעמדתו", "לקטוע אותו", "ללעוג לו"],
+        "הקשבה מכבדת מסייעת להבין נקודות מבט שונות."
+    ],
+    answer: 0
+},
+
+{
+    ar: [
+        "صديقك لم يرد على رسالتك. ما الاستنتاج الأفضل؟",
+        ["هو يكرهك", "لا توجد معلومات كافية", "هو يتجاهلك عمدًا"],
+        "قد يكون مشغولًا أو لم ير الرسالة. لا يمكن معرفة السبب دون معلومات."
+    ],
+    en: [
+        "Your friend has not replied. What is the best conclusion?",
+        ["They hate you", "There is not enough information", "They are ignoring you deliberately"],
+        "They may be busy or have missed the message. More information is needed."
+    ],
+    he: [
+        "חבר לא ענה להודעה. מהי המסקנה הטובה ביותר?",
+        ["הוא שונא אותך", "אין מספיק מידע", "הוא מתעלם בכוונה"],
+        "ייתכן שהוא עסוק או לא ראה את ההודעה. דרוש מידע נוסף."
+    ],
+    answer: 1
+},
+
+{
+    ar: [
+        "ما معنى التعاطف؟",
+        ["قراءة الأفكار", "التحكم بالآخرين", "محاولة فهم مشاعر الآخرين"],
+        "التعاطف يعني محاولة فهم تجربة الآخرين ومشاعرهم."
+    ],
+    en: [
+        "What does empathy mean?",
+        ["Reading minds", "Controlling others", "Trying to understand others' feelings"],
+        "Empathy means trying to understand another person's experience and feelings."
+    ],
+    he: [
+        "מהי אמפתיה?",
+        ["קריאת מחשבות", "שליטה באחרים", "ניסיון להבין רגשות של אחרים"],
+        "אמפתיה היא ניסיון להבין את החוויה והרגשות של אדם אחר."
+    ],
+    answer: 2
+}
+
+]
+
+};
+
+const categories = [
+    {id: "body", icon: "👁️"},
+    {id: "emotions", icon: "❤️"},
+    {id: "thinking", icon: "🧠"},
+    {id: "bias", icon: "🔍"},
+    {id: "social", icon: "👥"}
+];
+
+let lang = "ar";
+let currentCategory = "";
+let currentQuestions = [];
+let questionIndex = 0;
+let score = 0;
+let answered = false;
+
+function changeLanguage(value) {
+
+    lang = translations[value] ? value : "ar";
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir =
+        lang === "en" ? "ltr" : "rtl";
+
+    document.getElementById("language").value = lang;
+
+    document.querySelectorAll("[data-key]").forEach(el => {
+        el.textContent = translations[lang][el.dataset.key];
+    });
+
+    try {
+        localStorage.setItem("mindLegacyLanguage", lang);
+    } catch (error) {}
+
+    closeQuiz();
+    renderCards();
+}
+
+function renderCards() {
+
+    const cards = document.getElementById("cards");
+
+    cards.replaceChildren();
+
+    categories.forEach(category => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const icon = document.createElement("div");
+        icon.className = "symbol";
+        icon.textContent = category.icon;
+
+        const title = document.createElement("h2");
+        title.textContent = translations[lang][category.id];
+
+        const button = document.createElement("button");
+        button.textContent = translations[lang].start;
+        button.onclick = () => startQuiz(category.id);
+
+        card.append(icon, title, button);
+        cards.appendChild(card);
+    });
+}
+
+function shuffle(items) {
+
+    const copy = [...items];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+function startQuiz(category) {
+
+    currentCategory = category;
+    currentQuestions = shuffle(questions[category]);
+    questionIndex = 0;
+    score = 0;
+
+    document.getElementById("quiz").hidden = false;
+
+    document.getElementById("categoryTitle").textContent =
+        translations[lang][category];
+
+    showQuestion();
+
+    document.getElementById("quiz").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function updateScore() {
+
+    document.getElementById("score").textContent =
+        translations[lang].score + ": " + score +
+        " / " + currentQuestions.length * 10;
+}
+
+function showQuestion() {
+
+    answered = false;
+
+    const q = currentQuestions[questionIndex];
+    const data = q[lang];
+
+    document.getElementById("question").textContent =
+        (questionIndex + 1) + ". " + data[0];
+
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("explanation").textContent = "";
+    document.getElementById("next").hidden = true;
+
+    document.getElementById("progressBar").style.width =
+        (questionIndex / currentQuestions.length * 100) + "%";
+
+    updateScore();
+
+    const options = document.getElementById("options");
+    options.replaceChildren();
+
+    const shuffledOptions = shuffle(
+        data[1].map((text, index) => ({text, index}))
+    );
+
+    shuffledOptions.forEach(option => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.textContent = option.text;
+        button.dataset.index = option.index;
+
+        button.onclick = () => checkAnswer(option.index, button);
+
+        options.appendChild(button);
+    });
+}
+
+function checkAnswer(index, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = currentQuestions[questionIndex];
+
+    const correct = index === q.answer;
+
+    if (correct) score += 10;
+
+    document.getElementById("feedback").textContent =
+        correct ? translations[lang].correct :
+        translations[lang].wrong;
+
+    document.getElementById("explanation").textContent =
+        q[lang][2];
+
+    document.querySelectorAll(".option").forEach(btn => {
+
+        btn.disabled = true;
+
+        if (Number(btn.dataset.index) === q.answer) {
+            btn.classList.add("correct");
+        }
+    });
+
+    if (!correct) button.classList.add("wrong");
+
+    document.getElementById("progressBar").style.width =
+        ((questionIndex + 1) / currentQuestions.length * 100) + "%";
+
+    document.getElementById("next").hidden = false;
+
+    updateScore();
+}
+
+document.getElementById("next").onclick = function() {
+
+    questionIndex++;
+
+    if (questionIndex < currentQuestions.length) {
+        showQuestion();
+    } else {
+        finishQuiz();
+    }
+};
+
+function finishQuiz() {
+
+    document.getElementById("question").textContent =
+        translations[lang].finished;
+
+    document.getElementById("feedback").textContent =
+        "🏆 " + score + " / " + currentQuestions.length * 10;
+
+    document.getElementById("explanation").textContent = "";
+    document.getElementById("next").hidden = true;
+
+    const options = document.getElementById("options");
+
+    options.replaceChildren();
+
+    const retry = document.createElement("button");
+
+    retry.textContent = translations[lang].retry;
+    retry.onclick = () => startQuiz(currentCategory);
+
+    options.appendChild(retry);
+}
+
+function closeQuiz() {
+    document.getElementById("quiz").hidden = true;
+}
+
+document.getElementById("language").addEventListener(
+    "change",
+    event => changeLanguage(event.target.value)
+);
+
+let savedLanguage = "ar";
+
+try {
+    savedLanguage =
+        localStorage.getItem("mindLegacyLanguage") || "ar";
+} catch (error) {}
+
+changeLanguage(savedLanguage);
+
+</script>
+
+</body>
+</html>
