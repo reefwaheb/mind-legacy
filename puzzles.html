@@ -1,0 +1,813 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzles | Mind Legacy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101010;
+    color: white;
+    font-family: Arial, sans-serif;
+    line-height: 1.8;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px;
+    border-bottom: 1px solid #333;
+}
+
+.brand {
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+select {
+    background: #202020;
+    color: white;
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: 6px;
+}
+
+nav {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+a {
+    color: white;
+    text-decoration: none;
+}
+
+.hero {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.hero h1 {
+    font-size: 40px;
+}
+
+p {
+    color: #aaa;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+}
+
+.card:hover {
+    border-color: white;
+}
+
+.symbol {
+    font-size: 40px;
+}
+
+button {
+    background: white;
+    color: #101010;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    margin: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ccc;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+#game {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 25px;
+    background: #1c1c1c;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 15px;
+    background: #303030;
+    color: white;
+    border: 1px solid #555;
+}
+
+.option:hover {
+    background: #444;
+}
+
+.correct {
+    background: #176b40 !important;
+    color: white;
+}
+
+.wrong {
+    background: #8b2525 !important;
+    color: white;
+}
+
+#feedback {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#score {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.levels {
+    text-align: center;
+    padding: 15px;
+}
+
+.level {
+    background: #252525;
+    color: white;
+    border: 1px solid #555;
+}
+
+.level.active {
+    background: white;
+    color: black;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+    border-top: 1px solid #333;
+    margin-top: 50px;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">MIND LEGACY</div>
+
+    <select id="language" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="he">עברית</option>
+    </select>
+</header>
+
+<nav>
+    <a href="index.html" data-key="back"></a>
+</nav>
+
+<section class="hero">
+    <h1 data-key="title"></h1>
+    <p data-key="subtitle"></p>
+</section>
+
+<div class="levels">
+    <h3 data-key="difficulty"></h3>
+
+    <button class="level active"
+        onclick="setLevel(0)"
+        data-key="easy"></button>
+
+    <button class="level"
+        onclick="setLevel(1)"
+        data-key="medium"></button>
+
+    <button class="level"
+        onclick="setLevel(2)"
+        data-key="hard"></button>
+</div>
+
+<section id="cards" class="cards"></section>
+
+<section id="game" hidden>
+
+    <h2 id="categoryTitle"></h2>
+
+    <div id="score"></div>
+
+    <h3 id="question"></h3>
+
+    <div id="options"></div>
+
+    <div id="feedback" aria-live="polite"></div>
+
+    <p id="explanation"></p>
+
+    <button id="next" data-key="next" hidden></button>
+
+    <button onclick="closeGame()" data-key="close"></button>
+
+</section>
+
+<footer>
+    MIND LEGACY © 2026
+    <p data-key="slogan"></p>
+</footer>
+
+<script>
+
+const translations = {
+
+ar: {
+    back: "العودة إلى الصفحة الرئيسية",
+    title: "مختبر الألغاز",
+    subtitle: "اختبر منطقك وذكاءك وقدرتك على الاستنتاج.",
+    difficulty: "اختر مستوى الصعوبة",
+    easy: "سهل",
+    medium: "متوسط",
+    hard: "صعب",
+    logic: "الألغاز المنطقية",
+    math: "الألغاز الرياضية",
+    patterns: "اكتشاف الأنماط",
+    codes: "فك الشفرات",
+    deduction: "الاستنتاج",
+    start: "ابدأ التحدي",
+    next: "لغز آخر",
+    close: "إغلاق",
+    correct: "إجابة صحيحة!",
+    wrong: "إجابة غير صحيحة",
+    score: "النقاط",
+    slogan: "لكل لغز حل."
+},
+
+en: {
+    back: "Back to homepage",
+    title: "Puzzle Lab",
+    subtitle: "Challenge your logic and reasoning skills.",
+    difficulty: "Choose difficulty",
+    easy: "Easy",
+    medium: "Medium",
+    hard: "Hard",
+    logic: "Logic Puzzles",
+    math: "Math Puzzles",
+    patterns: "Pattern Recognition",
+    codes: "Code Breaking",
+    deduction: "Deduction",
+    start: "Start challenge",
+    next: "Another puzzle",
+    close: "Close",
+    correct: "Correct answer!",
+    wrong: "Incorrect answer",
+    score: "Score",
+    slogan: "Every puzzle has a solution."
+},
+
+he: {
+    back: "חזרה לדף הבית",
+    title: "מעבדת חידות",
+    subtitle: "בחנו את החשיבה הלוגית ואת יכולת ההסקה שלכם.",
+    difficulty: "בחרו רמת קושי",
+    easy: "קל",
+    medium: "בינוני",
+    hard: "קשה",
+    logic: "חידות היגיון",
+    math: "חידות מתמטיות",
+    patterns: "זיהוי דפוסים",
+    codes: "פענוח צפנים",
+    deduction: "הסקת מסקנות",
+    start: "התחלת האתגר",
+    next: "חידה נוספת",
+    close: "סגירה",
+    correct: "תשובה נכונה!",
+    wrong: "תשובה שגויה",
+    score: "ניקוד",
+    slogan: "לכל חידה יש פתרון."
+}
+
+};
+
+const puzzles = {
+
+logic: [
+
+{
+    ar: ["تجاوزت الشخص الموجود في المركز الثاني. ما مركزك الآن؟",
+    ["الأول", "الثاني", "الثالث"],
+    "أخذت مكان الشخص الثاني، لذلك أصبحت في المركز الثاني."],
+
+    en: ["You overtake the person in second place. What place are you in?",
+    ["First", "Second", "Third"],
+    "You take the position of the person in second place."],
+
+    he: ["עקפת את האדם במקום השני. באיזה מקום אתה?",
+    ["ראשון", "שני", "שלישי"],
+    "תפסת את מקומו של האדם במקום השני."],
+
+    answer: 1
+},
+
+{
+    ar: ["أب لديه أربعة أبناء، ولكل منهم أخت واحدة مشتركة. كم عدد الأبناء والبنات؟",
+    ["4", "5", "8"],
+    "أربعة أبناء وأخت واحدة مشتركة يساوون خمسة."],
+
+    en: ["A father has four sons who share one sister. How many children are there?",
+    ["4", "5", "8"],
+    "Four sons and one shared sister make five children."],
+
+    he: ["לאב ארבעה בנים ולהם אחות אחת משותפת. כמה ילדים יש לו?",
+    ["4", "5", "8"],
+    "ארבעה בנים ואחות אחת הם חמישה ילדים."],
+
+    answer: 1
+},
+
+{
+    ar: ["كل الصناديق الحمراء ثقيلة. بعض الصناديق الثقيلة مربعة. هل كل الصناديق الحمراء مربعة؟",
+    ["نعم", "لا، لا يمكن أن تكون مربعة", "لا يمكن تحديد ذلك"],
+    "المعلومات لا تحدد شكل الصناديق الحمراء."],
+
+    en: ["All red boxes are heavy. Some heavy boxes are square. Are all red boxes square?",
+    ["Yes", "No, none can be square", "Cannot determine"],
+    "The information does not establish the shape of red boxes."],
+
+    he: ["כל הקופסאות האדומות כבדות. חלק מהכבדות מרובעות. האם כולן מרובעות?",
+    ["כן", "לא, אף אחת לא יכולה להיות מרובעת", "אי אפשר לקבוע"],
+    "אין מספיק מידע על צורת הקופסאות האדומות."],
+
+    answer: 2
+}
+
+],
+
+math: [
+
+{
+    ar: ["ما العدد التالي: 2، 4، 6، 8؟",
+    ["9", "10", "12"],
+    "نضيف 2 في كل مرة."],
+
+    en: ["What comes next: 2, 4, 6, 8?",
+    ["9", "10", "12"],
+    "Add 2 each time."],
+
+    he: ["מה המספר הבא: 2, 4, 6, 8?",
+    ["9", "10", "12"],
+    "מוסיפים 2 בכל פעם."],
+
+    answer: 1
+},
+
+{
+    ar: ["عدد إذا ضربته في نفسه ثم أضفت 9 أصبح 58. ما العدد الموجب؟",
+    ["6", "7", "8"],
+    "7 × 7 + 9 = 58."],
+
+    en: ["A positive number squared plus 9 equals 58. What is it?",
+    ["6", "7", "8"],
+    "7 × 7 + 9 = 58."],
+
+    he: ["מספר חיובי בריבוע ועוד 9 שווה 58. מהו?",
+    ["6", "7", "8"],
+    "7 × 7 + 9 = 58."],
+
+    answer: 1
+},
+
+{
+    ar: ["مجموع ثلاثة أعداد صحيحة متتالية هو 96. ما أكبرها؟",
+    ["31", "32", "33"],
+    "31 + 32 + 33 = 96."],
+
+    en: ["Three consecutive integers add up to 96. What is the largest?",
+    ["31", "32", "33"],
+    "31 + 32 + 33 = 96."],
+
+    he: ["סכום שלושה מספרים שלמים עוקבים הוא 96. מה הגדול ביותר?",
+    ["31", "32", "33"],
+    "31 + 32 + 33 = 96."],
+
+    answer: 2
+}
+
+],
+
+patterns: [
+
+{
+    ar: ["ما الشكل التالي؟ 🔴 🔵 🔴 🔵",
+    ["🔵", "🟢", "🔴"],
+    "يتكرر الأحمر والأزرق بالتناوب."],
+
+    en: ["What comes next? 🔴 🔵 🔴 🔵",
+    ["🔵", "🟢", "🔴"],
+    "Red and blue alternate."],
+
+    he: ["מה הצורה הבאה? 🔴 🔵 🔴 🔵",
+    ["🔵", "🟢", "🔴"],
+    "אדום וכחול מופיעים לסירוגין."],
+
+    answer: 2
+},
+
+{
+    ar: ["أكمل النمط: 1، 4، 9، 16، ؟",
+    ["20", "25", "32"],
+    "هذه مربعات الأعداد من 1 إلى 5."],
+
+    en: ["Complete the pattern: 1, 4, 9, 16, ?",
+    ["20", "25", "32"],
+    "These are consecutive square numbers."],
+
+    he: ["השלימו את הדפוס: 1, 4, 9, 16, ?",
+    ["20", "25", "32"],
+    "אלה ריבועים של מספרים עוקבים."],
+
+    answer: 1
+},
+
+{
+    ar: ["أكمل النمط: 2، 6، 12، 20، 30، ؟",
+    ["36", "40", "42"],
+    "الفروق هي 4، 6، 8، 10، ثم 12."],
+
+    en: ["Complete the pattern: 2, 6, 12, 20, 30, ?",
+    ["36", "40", "42"],
+    "The differences are 4, 6, 8, 10, then 12."],
+
+    he: ["השלימו את הדפוס: 2, 6, 12, 20, 30, ?",
+    ["36", "40", "42"],
+    "ההפרשים הם 4, 6, 8, 10 ואז 12."],
+
+    answer: 2
+}
+
+],
+
+codes: [
+
+{
+    ar: ["إذا كان A=1 و B=2 و C=3، فما رمز CAB؟",
+    ["123", "312", "321"],
+    "C=3، A=1، B=2."],
+
+    en: ["If A=1, B=2 and C=3, what is CAB?",
+    ["123", "312", "321"],
+    "C=3, A=1, B=2."],
+
+    he: ["אם A=1, B=2, C=3, מהו הקוד של CAB?",
+    ["123", "312", "321"],
+    "C=3, A=1, B=2."],
+
+    answer: 1
+},
+
+{
+    ar: ["إذا استبدلنا كل حرف بالحرف التالي في الأبجدية الإنجليزية، فما رمز CAT؟",
+    ["DBU", "CBT", "EBV"],
+    "C تصبح D، و A تصبح B، و T تصبح U."],
+
+    en: ["Shift each letter forward by one. What does CAT become?",
+    ["DBU", "CBT", "EBV"],
+    "C becomes D, A becomes B, T becomes U."],
+
+    he: ["הזיזו כל אות באלפבית האנגלי צעד קדימה. מה מתקבל מ-CAT?",
+    ["DBU", "CBT", "EBV"],
+    "C הופכת ל-D, A ל-B, T ל-U."],
+
+    answer: 0
+},
+
+{
+    ar: ["شُفرت كلمة بتحريك كل حرف ثلاث خطوات للأمام. ما الكلمة الأصلية لـ PLQG؟",
+    ["MIND", "GAME", "CODE"],
+    "نعيد كل حرف ثلاث خطوات للخلف فنحصل على MIND."],
+
+    en: ["A word was encoded by shifting each letter three places forward. Decode PLQG.",
+    ["MIND", "GAME", "CODE"],
+    "Shift every letter back three places to get MIND."],
+
+    he: ["מילה הוצפנה בהזזת כל אות שלושה צעדים קדימה. פענחו PLQG.",
+    ["MIND", "GAME", "CODE"],
+    "הזיזו כל אות שלושה צעדים אחורה ותקבלו MIND."],
+
+    answer: 0
+}
+
+],
+
+deduction: [
+
+{
+    ar: ["أحمد أطول من سامي، وسامي أطول من كريم. من الأقصر؟",
+    ["أحمد", "سامي", "كريم"],
+    "كريم أقصر من سامي، وسامي أقصر من أحمد."],
+
+    en: ["Adam is taller than Sam. Sam is taller than Karim. Who is shortest?",
+    ["Adam", "Sam", "Karim"],
+    "Karim is shorter than both."],
+
+    he: ["אדם גבוה מסמי, וסמי גבוה מכרים. מי הנמוך ביותר?",
+    ["אדם", "סמי", "כרים"],
+    "כרים נמוך משניהם."],
+
+    answer: 2
+},
+
+{
+    ar: ["ثلاثة كتب: أحمر وأزرق وأخضر. الأحمر فوق الأزرق، والأخضر تحت الأزرق. أي كتاب في الوسط؟",
+    ["الأحمر", "الأزرق", "الأخضر"],
+    "الترتيب من الأعلى هو الأحمر ثم الأزرق ثم الأخضر."],
+
+    en: ["Three books: red, blue and green. Red is above blue, and green is below blue. Which is in the middle?",
+    ["Red", "Blue", "Green"],
+    "The order is red, blue, green."],
+
+    he: ["שלושה ספרים: אדום, כחול וירוק. האדום מעל הכחול והירוק מתחת לכחול. מי באמצע?",
+    ["אדום", "כחול", "ירוק"],
+    "הסדר הוא אדום, כחול, ירוק."],
+
+    answer: 1
+},
+
+{
+    ar: ["ثلاثة صناديق تحمل ملصقات تفاح، برتقال، ومختلط. جميع الملصقات خاطئة. من أي صندوق تسحب ثمرة واحدة لتعرف محتويات الجميع؟",
+    ["تفاح", "برتقال", "مختلط"],
+    "الصندوق المكتوب عليه مختلط ليس مختلطًا. ثمرة واحدة تكشف نوعه، ومنه نستنتج الباقي."],
+
+    en: ["Three boxes are labeled Apples, Oranges and Mixed. All labels are wrong. Which box should you draw one fruit from to identify all boxes?",
+    ["Apples", "Oranges", "Mixed"],
+    "The Mixed box cannot be mixed. One fruit identifies it, allowing you to deduce the rest."],
+
+    he: ["שלוש קופסאות מסומנות תפוחים, תפוזים ומעורב. כל התוויות שגויות. מאיזו קופסה תוציא פרי אחד כדי לזהות את כולן?",
+    ["תפוחים", "תפוזים", "מעורב"],
+    "הקופסה המסומנת מעורב אינה מעורבת. פרי אחד מאפשר לזהות אותה ואת השאר."],
+
+    answer: 2
+}
+
+]
+
+};
+
+const categories = [
+    {id: "logic", icon: "🧠"},
+    {id: "math", icon: "🔢"},
+    {id: "patterns", icon: "🔷"},
+    {id: "codes", icon: "🔐"},
+    {id: "deduction", icon: "🔍"}
+];
+
+let lang = "ar";
+let level = 0;
+let currentCategory = "";
+let currentPuzzle;
+let score = 0;
+let answered = false;
+
+const completed = new Set();
+
+function changeLanguage(value) {
+
+    lang = translations[value] ? value : "ar";
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir =
+        lang === "en" ? "ltr" : "rtl";
+
+    document.getElementById("language").value = lang;
+
+    document.querySelectorAll("[data-key]").forEach(el => {
+        el.textContent = translations[lang][el.dataset.key];
+    });
+
+    try {
+        localStorage.setItem("mindLegacyLanguage", lang);
+    } catch (error) {}
+
+    closeGame();
+    renderCards();
+}
+
+function setLevel(value) {
+
+    level = value;
+
+    document.querySelectorAll(".level").forEach((btn, i) => {
+        btn.classList.toggle("active", i === level);
+    });
+
+    closeGame();
+}
+
+function renderCards() {
+
+    const cards = document.getElementById("cards");
+
+    cards.replaceChildren();
+
+    categories.forEach(category => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const icon = document.createElement("div");
+        icon.className = "symbol";
+        icon.textContent = category.icon;
+
+        const title = document.createElement("h2");
+        title.textContent = translations[lang][category.id];
+
+        const button = document.createElement("button");
+        button.textContent = translations[lang].start;
+
+        button.onclick = () => startPuzzle(category.id);
+
+        card.append(icon, title, button);
+        cards.appendChild(card);
+    });
+}
+
+function shuffle(items) {
+
+    const copy = [...items];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+function updateScore() {
+
+    document.getElementById("score").textContent =
+        translations[lang].score + ": " + score + " / 300";
+}
+
+function startPuzzle(category) {
+
+    currentCategory = category;
+    currentPuzzle = puzzles[category][level];
+
+    answered = false;
+
+    document.getElementById("game").hidden = false;
+
+    document.getElementById("categoryTitle").textContent =
+        translations[lang][category];
+
+    document.getElementById("question").textContent =
+        currentPuzzle[lang][0];
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("explanation").textContent = "";
+
+    document.getElementById("next").hidden = true;
+
+    updateScore();
+
+    const options = document.getElementById("options");
+
+    options.replaceChildren();
+
+    const choices = shuffle(
+        currentPuzzle[lang][1].map((text, index) => ({
+            text,
+            index
+        }))
+    );
+
+    choices.forEach(choice => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.textContent = choice.text;
+        button.dataset.index = choice.index;
+
+        button.onclick = () => checkAnswer(choice.index, button);
+
+        options.appendChild(button);
+    });
+
+    document.getElementById("game").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function checkAnswer(index, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const correct = index === currentPuzzle.answer;
+
+    const puzzleId = currentCategory + "-" + level;
+
+    if (correct && !completed.has(puzzleId)) {
+
+        score += (level + 1) * 10;
+
+        completed.add(puzzleId);
+    }
+
+    document.getElementById("feedback").textContent =
+        correct ? translations[lang].correct :
+        translations[lang].wrong;
+
+    document.getElementById("explanation").textContent =
+        currentPuzzle[lang][2];
+
+    document.querySelectorAll(".option").forEach(btn => {
+
+        btn.disabled = true;
+
+        if (Number(btn.dataset.index) === currentPuzzle.answer) {
+            btn.classList.add("correct");
+        }
+    });
+
+    if (!correct) {
+        button.classList.add("wrong");
+    }
+
+    document.getElementById("next").hidden = false;
+
+    updateScore();
+}
+
+document.getElementById("next").onclick = function() {
+
+    const index = categories.findIndex(
+        item => item.id === currentCategory
+    );
+
+    const nextIndex = (index + 1) % categories.length;
+
+    startPuzzle(categories[nextIndex].id);
+};
+
+function closeGame() {
+
+    document.getElementById("game").hidden = true;
+}
+
+document.getElementById("language").addEventListener(
+    "change",
+    event => changeLanguage(event.target.value)
+);
+
+let savedLanguage = "ar";
+
+try {
+
+    savedLanguage =
+        localStorage.getItem("mindLegacyLanguage") || "ar";
+
+} catch (error) {}
+
+changeLanguage(savedLanguage);
+
+</script>
+
+</body>
+</html>
